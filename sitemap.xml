@@ -80,4 +80,24 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://foreignauto.shop/ford-repair.html"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://foreignauto.shop/ru/ford-repair.html"/>
   </url>
+  <url>
+    <loc>https://foreignauto.shop/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foreignauto.shop/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://foreignauto.shop/ru/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://foreignauto.shop/ru/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foreignauto.shop/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://foreignauto.shop/ru/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://foreignauto.shop/cookies.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foreignauto.shop/cookies.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://foreignauto.shop/ru/cookies.html"/>
+  </url>
+  <url>
+    <loc>https://foreignauto.shop/ru/cookies.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://foreignauto.shop/cookies.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://foreignauto.shop/ru/cookies.html"/>
+  </url>
 </urlset>
