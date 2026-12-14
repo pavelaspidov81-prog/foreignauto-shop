@@ -12,14 +12,18 @@ BIZ = 'Foreign Auto 5280 LLC'
 ADDR = '3720 S Ouray Way, Aurora, CO 80013'
 PHONE = '(720) 937-3445'
 TEL = 'tel:+17209373445'
+# Contact email on the shop's domain (Cloudflare Email Routing forwards it). Empty = not shown.
+EMAIL = ''
 
 
 def _contact(lang):
     if lang == 'en':
         return (f'<p><strong>{BIZ}</strong><br>{ADDR}<br>'
-                f'Phone or text: <a href="{TEL}">{PHONE}</a></p>')
+                f'Phone or text: <a href="{TEL}">{PHONE}</a>'
+                + (f'<br>Email: <a href="mailto:{EMAIL}">{EMAIL}</a>' if EMAIL else '') + '</p>')
     return (f'<p><strong>{BIZ}</strong><br>{ADDR}<br>'
-            f'Телефон и SMS: <a href="{TEL}">{PHONE}</a></p>')
+            f'Телефон и SMS: <a href="{TEL}">{PHONE}</a>'
+            + (f'<br>Email: <a href="mailto:{EMAIL}">{EMAIL}</a>' if EMAIL else '') + '</p>')
 
 
 def privacy(lang, ga):
