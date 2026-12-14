@@ -14,24 +14,17 @@ import os, re
 from html.parser import HTMLParser
 
 from _brands import BRANDS
+import _legal
 
 SITE = 'https://foreignauto.shop/'
 # Google Analytics 4 measurement ID (looks like G-XXXXXXXXXX). Empty means no analytics on the site.
 GA_ID = ''
 
-# Loads GA4 and reports taps on phone, text and Instagram links and booking form sends as events.
-GA_SNIPPET = '''<script async src="https://www.googletagmanager.com/gtag/js?id={id}"></script>
-<script>
-window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}
-gtag('js',new Date());gtag('config','{id}');
-document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');
-  if(h.indexOf('tel:')===0)gtag('event','phone_call',{{link_url:h}});
-  else if(h.indexOf('sms:')===0)gtag('event','text_message',{{link_url:h}});
-  else if(h.indexOf('instagram.com')>-1)gtag('event','instagram_click');
-  else if(h.indexOf('google.com/maps')>-1)gtag('event','get_directions');}});
-document.addEventListener('submit',function(e){{if(e.target.id==='book')gtag('event','generate_lead',{{form:'book'}})}});
-</script>
-'''
+# GA4 never loads straight from the page. consent.js loads it only after the visitor clicks
+# Accept in the cookie notice, and never when the browser sends Global Privacy Control.
+# Setting GA_ID turns on the banner and rewrites the Privacy and Cookie policies to match.
+CONSENT_CFG = '<script>window.FA_CONSENT={{ga:"{id}"}};</script>\n'
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 META = {
@@ -154,8 +147,9 @@ def build(page, lang, src=None):
             s = s.replace(a, b)
         # pages live one folder down
         s = s.replace('src="img/', 'src="../img/').replace('url(img/', 'url(../img/')
+        s = s.replace('href="fonts/', 'href="../fonts/').replace('src="consent.js"', 'src="../consent.js"')
     if GA_ID:
-        s = s.replace('</head>', GA_SNIPPET.format(id=GA_ID) + '</head>', 1)
+        s = s.replace('</head>', CONSENT_CFG.format(id=GA_ID) + '</head>', 1)
     out = os.path.join(HERE, ('ru/' if lang == 'ru' else '') + page + '.html')
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(s)
@@ -232,6 +226,38 @@ def brand_source(b):
     return head + main + foot
 
 
+LEGAL_CSS = """<style>
+.legal{max-width:780px;padding-block:24px 80px}
+.legal h1{margin:8px 0 6px;font-size:clamp(2rem,5vw,2.8rem)}
+.legal h2{font-size:1.3rem;margin:36px 0 10px}
+.legal p,.legal li{line-height:1.65}
+.legal ul{padding-left:1.2em}
+.legal li{margin:6px 0}
+.legal .upd{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.legal .note{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:.92rem}
+.legal .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin:12px 0}
+.legal table{border-collapse:collapse;width:100%;font-size:.9rem}
+.legal th,.legal td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.legal tr:last-child td{border-bottom:0}
+.legal th{background:var(--soft);font-weight:600}
+.legal code{font-size:.85rem;white-space:nowrap}
+</style>
+"""
+
+
+def legal_source(page):
+    """Privacy or Cookie Policy: the about page's header, footer and scripts around the policy text."""
+    shell = open(os.path.join(HERE, '_src', 'about.html'), encoding='utf-8').read()
+    head, rest = shell.split('<main id="top">', 1)
+    foot = rest.split('</main>', 1)[1]
+    head = head.replace(' aria-current="page"', '').replace('</head>', LEGAL_CSS + '</head>', 1)
+    head = head.replace('"@type": "AboutPage"', '"@type": "WebPage"')
+    fn = getattr(_legal, page)
+    body = ''.join(
+        f'<div data-l="{l}"><h1>{_legal.TITLES[(page, l)][2]}</h1>{fn(l, bool(GA_ID))}</div>' for l in ('en', 'ru'))
+    return head + f'<main id="top">\n  <section>\n    <div class="wrap legal">\n{body}\n    </div>\n  </section>\n</main>' + foot
+
+
 def add_brand_meta(b):
     META[(b['slug'], 'en')] = (b['title'][0], b['desc'][0])
     META[(b['slug'], 'ru')] = (b['title'][1], b['desc'][1])
@@ -260,5 +286,9 @@ if __name__ == '__main__':
         src = brand_source(b)
         for lang in ('en', 'ru'):
             print('wrote', os.path.relpath(build(b['slug'], lang, src), HERE))
-    write_sitemap(['index', 'about'] + [b['slug'] for b in BRANDS])
+    for page in ('privacy', 'cookies'):
+        for lang in ('en', 'ru'):
+            META[(page, lang)] = _legal.TITLES[(page, lang)][:2]
+            print('wrote', os.path.relpath(build(page, lang, legal_source(page)), HERE))
+    write_sitemap(['index', 'about'] + [b['slug'] for b in BRANDS] + ['privacy', 'cookies'])
     print('wrote sitemap.xml')
