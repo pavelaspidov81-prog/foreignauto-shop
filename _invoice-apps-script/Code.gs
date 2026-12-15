@@ -26,7 +26,7 @@ var PREFIX = 'FA-';
 var PAY_SHEETS = { cash: 'Cash', card: 'Card' };
 var PAY_HEAD = ['Number', 'Date', 'Customer', 'Phone', 'Vehicle', 'Amount', 'Invoice total', 'Paid how', 'Technician', 'PDF'];
 var HEAD = ['Number', 'Date', 'Warranty until', 'Customer', 'Phone', 'Email', 'Address',
-  'Vehicle', 'VIN', 'Mileage', 'Plate', 'Work and parts', 'Labor', 'Parts', 'Other',
+  'Vehicle', 'VIN', 'Mileage', 'Plate', 'Work and parts', 'Labor', 'Parts', 'Shop supply', 'Other',
   'Tax', 'Total', 'Cash', 'Card', 'Payment', 'Technician', 'Notes', 'PDF', 'Saved at', 'ID'];
 
 /** Run once from the editor: saves the settings, creates the sheet and the Drive folder. */
@@ -121,12 +121,12 @@ function row_(no, d, pdfUrl, uid) {
   var s = d.sum || {};
   var pays = { cash: 'Cash', card: 'Card', cash_card: 'Cash + card' };
   var items = (d.items || []).map(function (i) {
-    return '[' + i.type + '] ' + i.desc + ' × ' + (i.qty || 1) + ' = ' + money_(i.amount);
+    return '[' + i.type + '] ' + i.desc + (i.oem ? ' (new OEM)' : '') + ' × ' + (i.qty || 1) + ' = ' + money_(i.amount);
   }).join('\n');
   var date = d.date ? new Date(d.date + 'T12:00:00') : new Date();
   var until = new Date(date); until.setFullYear(until.getFullYear() + 1);
   return [no, date, until, d.c_name, "'" + (d.c_phone || ''), d.c_email, d.c_addr,
-    d.v_car, d.v_vin, d.v_miles, d.v_plate, items, s.labor, s.parts, s.other,
+    d.v_car, d.v_vin, d.v_miles, d.v_plate, items, s.labor, s.parts, s.supply || 0, s.other,
     s.tax, s.total, paid_(d).cash, paid_(d).card, pays[d.pay] || d.pay, d.tech, d.notes, pdfUrl, new Date(), uid || ''];
 }
 

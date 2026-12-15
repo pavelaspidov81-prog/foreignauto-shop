@@ -29,6 +29,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .items{display:flex;flex-direction:column;gap:10px}
 .item{display:grid;grid-template-columns:120px minmax(0,1fr) 70px 110px 40px;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .item input,.item select{margin-top:0}
+.item .oem{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink,#1E2833);margin:0}
+.item .oem input{width:20px;height:20px;min-height:0;margin:0}
 .item .x{min-height:44px;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer}
 @media(max-width:640px){.item{grid-template-columns:1fr 1fr 40px}.item .d{grid-column:1/-1;order:-1}.item .t{grid-column:1/-1}}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -150,11 +152,13 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
     <div class="addrow">
       <button class="btn" type="button" data-add="labor">+ Работа</button>
       <button class="btn" type="button" data-add="part">+ Запчасть</button>
+      <button class="btn" type="button" data-add="supply">+ Shop supply</button>
       <button class="btn" type="button" data-add="other">+ Другое</button>
     </div>
     <div class="totals" style="margin-top:16px">
       <div><span>Работа</span><span id="t_labor">$0.00</span></div>
       <div><span>Запчасти</span><span id="t_parts">$0.00</span></div>
+      <div id="r_supply" hidden><span>Shop supply</span><span id="t_supply">$0.00</span></div>
       <div id="r_other" hidden><span>Другое</span><span id="t_other">$0.00</span></div>
       <div><span>Налог на запчасти<input id="taxRate" inputmode="decimal">%</span><span id="t_tax">$0.00</span></div>
       <div class="grand"><span>Итого</span><span id="t_total">$0.00</span></div>
@@ -218,7 +222,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
    SCRIPT_URL: the Google Apps Script web app address (ends in /exec).
    Leave empty to run in demo mode: nothing is saved or sent, numbers start with DEMO. */
 var SCRIPT_URL = '';
-var DEFAULT_TAX = '8.0'; // Aurora, Arapahoe County part: state 2.9 + RTD 1.0 + cultural 0.1 + county 0.25 + city 3.75 (auroragov.org, reviewed 1-1-2026)
+var DEFAULT_TAX = '4.75'; // rate set by the owner (2026-12-15); the printed invoice shows the tax amount, not the rate
 
 var SHOP = {
   name: 'Foreign Auto 5280 LLC',
@@ -232,8 +236,8 @@ var T = {
     invoice:'INVOICE', no:'No.', date:'Date', copyC:'Customer copy', copyS:'Shop copy',
     customer:'Customer', vehicle:'Vehicle', vin:'VIN', miles:'Mileage', plate:'Plate', tech:'Technician',
     type:'Type', desc:'Description', qty:'Qty', price:'Price', amount:'Amount',
-    labor:'Labor', part:'Part', other:'Other',
-    sLabor:'Labor', sParts:'Parts', sOther:'Other', sTax:'Sales tax on parts', total:'Total',
+    labor:'Labor', part:'Part', supply:'Shop supply', other:'Other', oem:'(new OEM)',
+    sLabor:'Labor', sParts:'Parts', sSupply:'Shop supplies', sOther:'Other', sTax:'Sales tax', total:'Total',
     paid:'PAID', cash:'Cash', card:'Card', cash_card:'Cash + card', notes:'Notes',
     wTitle:'12-month warranty',
     wText:function(until){return '<p>Foreign Auto 5280 LLC warrants the parts we supplied and the labor we performed on this invoice against defects in materials and workmanship for <b>12 months from the invoice date, through '+until+'</b>. If a covered part or repair fails, bring the vehicle back to us and we will fix it at no charge for the covered parts and labor.</p>'+
@@ -252,8 +256,8 @@ var T = {
     invoice:'ИНВОЙС', no:'№', date:'Дата', copyC:'Экземпляр клиента', copyS:'Экземпляр мастерской',
     customer:'Клиент', vehicle:'Автомобиль', vin:'VIN', miles:'Пробег', plate:'Номер', tech:'Мастер',
     type:'Тип', desc:'Описание', qty:'Кол.', price:'Цена', amount:'Сумма',
-    labor:'Работа', part:'Запчасть', other:'Другое',
-    sLabor:'Работа', sParts:'Запчасти', sOther:'Другое', sTax:'Налог с продаж на запчасти', total:'Итого',
+    labor:'Работа', part:'Запчасть', supply:'Расходники', other:'Другое', oem:'(новая OEM)',
+    sLabor:'Работа', sParts:'Запчасти', sSupply:'Расходные материалы', sOther:'Другое', sTax:'Налог с продаж', total:'Итого',
     paid:'ОПЛАЧЕНО', cash:'Наличные', card:'Карта', cash_card:'Наличные + карта', notes:'Примечание',
     wTitle:'Гарантия 12 месяцев',
     wText:function(until){return '<p>Foreign Auto 5280 LLC даёт гарантию на запчасти, которые мы поставили, и на работу, указанные в этом инвойсе, от дефектов материалов и качества работы на <b>12 месяцев с даты инвойса, до '+until+' включительно</b>. Если запчасть или ремонт по гарантии выйдет из строя, привезите машину к нам, и мы исправим это бесплатно (запчасти и работа по гарантии).</p>'+
@@ -292,15 +296,20 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function addItem(type,data){
   data=data||{};
   var row=document.createElement('div');row.className='item';
-  row.innerHTML='<label class="t">Тип<select class="it-type"><option value="labor">Работа</option><option value="part">Запчасть</option><option value="other">Другое</option></select></label>'+
+  row.innerHTML='<label class="t">Тип<select class="it-type"><option value="labor">Работа</option><option value="part">Запчасть</option><option value="supply">Shop supply</option><option value="other">Другое</option></select></label>'+
     '<label class="d">Описание<input class="it-desc" autocomplete="off"></label>'+
     '<label>Кол.<input class="it-qty" inputmode="decimal" value="1"></label>'+
     '<label>Цена, $<input class="it-price" inputmode="decimal"></label>'+
-    '<button class="x" type="button" aria-label="Удалить строку">&times;</button>';
+    '<button class="x" type="button" aria-label="Удалить строку">&times;</button>'+
+    '<label class="oem"><input type="checkbox" class="it-oem"> Новая OEM</label>';
   row.querySelector('.it-type').value=data.type||type||'labor';
   row.querySelector('.it-desc').value=data.desc||'';
   if(data.qty!=null)row.querySelector('.it-qty').value=data.qty;
   if(data.price!=null)row.querySelector('.it-price').value=data.price;
+  var oem=row.querySelector('.it-oem'),sel=row.querySelector('.it-type');
+  oem.checked=data.oem!=null?!!data.oem:true;
+  var syncOem=function(){oem.parentNode.hidden=sel.value!=='part';};
+  sel.addEventListener('change',syncOem);syncOem();
   row.querySelector('.x').onclick=function(){row.remove();update();};
   $('items').appendChild(row);
   return row;
@@ -308,7 +317,8 @@ function addItem(type,data){
 function readItems(){
   return Array.prototype.map.call(document.querySelectorAll('.item'),function(r){
     return {type:r.querySelector('.it-type').value,desc:r.querySelector('.it-desc').value.trim(),
-      qty:r.querySelector('.it-qty').value.trim(),price:r.querySelector('.it-price').value.trim()};
+      qty:r.querySelector('.it-qty').value.trim(),price:r.querySelector('.it-price').value.trim(),
+      oem:r.querySelector('.it-type').value==='part'&&r.querySelector('.it-oem').checked};
   }).filter(function(i){return i.desc||i.price;});
 }
 
@@ -320,11 +330,11 @@ function read(){
   d.v_vin=d.v_vin.toUpperCase();d.v_plate=d.v_plate.toUpperCase();
   d.items=readItems();d.pay=radio('pay');d.lang=radio('lang')||'en';
   d.emailClient=$('emailClient').checked;d.shopCopy=$('shopCopy').checked;
-  var s={labor:0,part:0,other:0};
+  var s={labor:0,part:0,supply:0,other:0};
   d.items.forEach(function(i){var a=num(i.qty||1)*num(i.price);i.amount=Math.round(a*100)/100;s[i.type]+=i.amount;});
-  d.sum={labor:s.labor,parts:s.part,other:s.other,rate:num(d.taxRate)};
+  d.sum={labor:s.labor,parts:s.part,supply:s.supply,other:s.other,rate:num(d.taxRate)};
   d.sum.tax=Math.round(s.part*d.sum.rate)/100;
-  d.sum.total=Math.round((s.labor+s.part+s.other+d.sum.tax)*100)/100;
+  d.sum.total=Math.round((s.labor+s.part+s.supply+s.other+d.sum.tax)*100)/100;
   // How the total was paid, for the separate Cash and Card sheets.
   var c=d.pay==='cash'?d.sum.total:d.pay==='card'?0:Math.round(num(d.payCash)*100)/100;
   d.paid={cash:c,card:d.pay?Math.round((d.sum.total-c)*100)/100:0};
@@ -333,6 +343,7 @@ function read(){
 function update(){
   var d=read();
   $('t_labor').textContent=money(d.sum.labor);$('t_parts').textContent=money(d.sum.parts);
+  $('t_supply').textContent=money(d.sum.supply);$('r_supply').hidden=!d.sum.supply;
   $('t_other').textContent=money(d.sum.other);$('r_other').hidden=!d.sum.other;
   $('t_tax').textContent=money(d.sum.tax);$('t_total').textContent=money(d.sum.total);
   $('barSum').textContent=money(d.sum.total);
@@ -342,7 +353,7 @@ function update(){
 }
 
 /* ---------- draft (kept on this device until saved) ---------- */
-function saveDraft(){var d=read();LS.set('fa_inv_draft',JSON.stringify(d));if(d.taxRate)LS.set('fa_inv_tax',d.taxRate);if(d.tech)LS.set('fa_inv_tech',d.tech);}
+function saveDraft(){var d=read();LS.set('fa_inv_draft',JSON.stringify(d));if(d.taxRate)LS.set('fa_inv_rate',d.taxRate);if(d.tech)LS.set('fa_inv_tech',d.tech);}
 function loadDraft(){
   var d=null;try{d=JSON.parse(LS.get('fa_inv_draft')||'null');}catch(e){}
   resetForm();
@@ -357,7 +368,7 @@ function loadDraft(){
 var pendingUid=null;
 function resetForm(){
   FIELDS.forEach(function(f){$(f).value='';$(f).classList.remove('bad');});
-  $('date').value=todayISO();$('taxRate').value=LS.get('fa_inv_tax')||DEFAULT_TAX;$('tech').value=LS.get('fa_inv_tech')||'';
+  $('date').value=todayISO();$('taxRate').value=LS.get('fa_inv_rate')||DEFAULT_TAX;$('tech').value=LS.get('fa_inv_tech')||'';
   $('items').innerHTML='';addItem('labor');addItem('part');
   document.querySelectorAll('input[name="pay"]').forEach(function(r){r.checked=false;});
   document.querySelector('input[name="lang"][value="en"]').checked=true;
@@ -369,7 +380,7 @@ function resetForm(){
 function docHTML(d,no,copy,logo){
   var t=T[d.lang]||T.en;
   var rows=d.items.map(function(i){
-    return '<tr><td>'+esc(t[i.type])+'</td><td>'+esc(i.desc)+'</td><td class="r">'+esc(i.qty||'1')+'</td><td class="r">'+money(num(i.price))+'</td><td class="r">'+money(i.amount)+'</td></tr>';
+    return '<tr><td>'+esc(t[i.type])+'</td><td>'+esc(i.desc)+(i.type==='part'&&i.oem?' '+t.oem:'')+'</td><td class="r">'+esc(i.qty||'1')+'</td><td class="r">'+money(num(i.price))+'</td><td class="r">'+money(i.amount)+'</td></tr>';
   }).join('');
   var car=[esc(d.v_car)];
   if(d.v_vin)car.push(t.vin+': '+esc(d.v_vin));
@@ -379,8 +390,9 @@ function docHTML(d,no,copy,logo){
   var until=fmtDate(plusYear(d.date),d.lang);
   var sums='<tr><td>'+t.sLabor+'</td><td class="r">'+money(d.sum.labor)+'</td></tr>'+
     '<tr><td>'+t.sParts+'</td><td class="r">'+money(d.sum.parts)+'</td></tr>'+
+    (d.sum.supply?'<tr><td>'+t.sSupply+'</td><td class="r">'+money(d.sum.supply)+'</td></tr>':'')+
     (d.sum.other?'<tr><td>'+t.sOther+'</td><td class="r">'+money(d.sum.other)+'</td></tr>':'')+
-    (d.sum.tax?'<tr><td>'+t.sTax+' ('+d.sum.rate+'%)</td><td class="r">'+money(d.sum.tax)+'</td></tr>':'')+
+    (d.sum.tax?'<tr><td>'+t.sTax+'</td><td class="r">'+money(d.sum.tax)+'</td></tr>':'')+
     '<tr class="g"><td>'+t.total+'</td><td class="r">'+money(d.sum.total)+'</td></tr>';
   return '<div class="inv">'+
     '<table><tr><td>'+(logo?'<img class="logo" src="'+logo+'" alt="Foreign Auto 5280">':'<b style="font-size:18px">FOREIGN AUTO 5280</b>')+
@@ -391,7 +403,7 @@ function docHTML(d,no,copy,logo){
     '<table class="box"><tr><td style="width:45%"><div class="lbl">'+t.customer+'</div>'+cust.join('<br>')+'</td>'+
       '<td style="width:40%"><div class="lbl">'+t.vehicle+'</div>'+car.join('<br>')+'</td>'+
       '<td>'+(d.tech?'<div class="lbl">'+t.tech+'</div>'+esc(d.tech):'')+'</td></tr></table>'+
-    '<table class="lines"><tr><th style="width:70px">'+t.type+'</th><th>'+t.desc+'</th><th class="r" style="width:40px">'+t.qty+'</th><th class="r" style="width:80px">'+t.price+'</th><th class="r" style="width:90px">'+t.amount+'</th></tr>'+rows+'</table>'+
+    '<table class="lines"><tr><th style="width:86px">'+t.type+'</th><th>'+t.desc+'</th><th class="r" style="width:40px">'+t.qty+'</th><th class="r" style="width:80px">'+t.price+'</th><th class="r" style="width:90px">'+t.amount+'</th></tr>'+rows+'</table>'+
     '<table class="sums">'+sums+'</table>'+
     '<div class="paid">'+t.paid+' · '+(d.pay==='cash_card'?t.cash+' '+money(d.paid.cash)+' + '+t.card+' '+money(d.paid.card):t[d.pay]+' · '+money(d.sum.total))+'</div>'+
     (d.notes?'<div class="notes"><div class="lbl">'+t.notes+'</div>'+esc(d.notes).replace(/\n/g,'<br>')+'</div>':'')+
