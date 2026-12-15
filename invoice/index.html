@@ -191,7 +191,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
       <div><span>Скидка<input id="discount" inputmode="decimal" placeholder="0">
         <select id="discKind" style="display:inline-block;width:auto;min-height:34px;padding:2px 6px;margin:0"><option value="usd">$</option><option value="pct">%</option></select></span><span id="t_disc">$0.00</span></div>
       <div><span>Налог<input id="taxRate" inputmode="decimal">%</span><span id="t_tax">$0.00</span></div>
-      <div id="r_fee" hidden><span>Комиссия за карту<input id="cardFee" inputmode="decimal">%</span><span id="t_fee">$0.00</span></div>
+      <div id="r_fee" hidden><span>Комиссия за кредитку<input id="cardFee" inputmode="decimal">%</span><span id="t_fee">$0.00</span></div>
       <div class="grand"><span>Итого</span><span id="t_total">$0.00</span></div>
       <p class="hint" style="margin:6px 0 0">Налог считается с запчастей и shop supply, работа не облагается. Скидка делится пропорционально.</p>
     </div>
@@ -213,6 +213,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
         <label>Из них наличными, $ <b>*</b><input id="payCash" inputmode="decimal" autocomplete="off"></label>
         <label>Картой, $<input id="payCard" readonly tabindex="-1" style="background:#F1F4F7"></label>
       </div></div>
+      <label class="check wide" id="debitRow" hidden style="margin-top:0"><input type="checkbox" id="debit"> Дебетовая карта: без комиссии (по закону Колорадо)</label>
       <label>Дата инвойса<input id="date" type="date"></label>
       <label>Оплатить до<input id="due" type="date"></label>
       <label class="wide">Кто делал ремонт<input id="tech" autocomplete="off" placeholder="Pavel Aspidov"></label>
@@ -268,7 +269,8 @@ var SHOP = {
   owner: 'Pavel Aspidov'
 };
 var DEFAULT_SUPPLY = '3';   // shop supply fee, % of labor
-var DEFAULT_CARD_FEE = '2'; // card surcharge, %; Colorado caps it at 2% (C.R.S. 5-2-212)
+var DEFAULT_CARD_FEE = '3'; // credit card surcharge, %. Colorado (C.R.S. 5-2-212) allows up to 2%, or up to the processing fee the shop
+                            // actually pays (3% per the owner). Never on debit cards; a sign in the shop must say so.
 var WARRANTY_MILES = 12000;
 
 var T = {
@@ -276,9 +278,9 @@ var T = {
     invoice:'INVOICE', no:'No.', date:'Date', copyC:'Customer copy', copyS:'Shop copy',
     billTo:'Bill to', customer:'Customer', phone:'Phone', addr:'Address', vehicle:'Vehicle', vin:'VIN #', plate:'License #', miles:'Odometer', mi:'miles', dateIn:'Date vehicle brought in',
     due:'Payment due', terms:'Payment terms', termsText:'Cash, check, Zelle, or credit card',
-    feeNote:function(p){return 'A '+p+'% fee is added to the amount paid by credit card.';},
+    feeNote:function(p){return 'Credit card payments carry a '+p+'% surcharge, which does not exceed our card processing cost. No surcharge on cash, check, Zelle or debit card payments.';},
     pn:'Part No.', desc:'Description', qty:'Qty', pprice:'Part price', hours:'Hours', lprice:'Labor price', amount:'Line total', oem:'(new OEM)',
-    sParts:'Parts', sLabor:'Labor', sSupply:function(p){return 'Shop supply fee ('+p+'% of labor)';}, sDisc:'Discount', sSub:'Subtotal', sTax:'Sales tax', sFee:function(p){return 'Credit card fee ('+p+'%)';}, total:'Total',
+    sParts:'Parts', sLabor:'Labor', sSupply:function(p){return 'Shop supply fee ('+p+'% of labor)';}, sDisc:'Discount', sSub:'Subtotal', sTax:'Sales tax', sFee:function(p){return 'Credit card surcharge ('+p+'%)';}, total:'Total',
     paid:'PAID', cash:'Cash', card:'Card', cash_card:'Cash + card', zelle:'Zelle', check:'Check', notes:'Notes',
     by:function(n){return 'All repairs were completed by '+n+'.';},
     wTitle:'Parts warranty',
@@ -297,9 +299,9 @@ var T = {
     invoice:'ИНВОЙС', no:'№', date:'Дата', copyC:'Экземпляр клиента', copyS:'Экземпляр мастерской',
     billTo:'Клиент', customer:'Клиент', phone:'Телефон', addr:'Адрес', vehicle:'Автомобиль', vin:'VIN', plate:'Номер', miles:'Пробег', mi:'миль', dateIn:'Дата приёма машины',
     due:'Оплатить до', terms:'Способы оплаты', termsText:'наличные, чек, Zelle или кредитная карта',
-    feeNote:function(p){return 'При оплате кредитной картой к сумме добавляется '+p+'%.';},
+    feeNote:function(p){return 'При оплате кредитной картой добавляется '+p+'%; это не больше комиссии, которую мы платим за обработку карты. Наличные, чек, Zelle и дебетовая карта без надбавки.';},
     pn:'№ детали', desc:'Описание', qty:'Кол.', pprice:'Цена детали', hours:'Часы', lprice:'Работа', amount:'Сумма', oem:'(новая OEM)',
-    sParts:'Запчасти', sLabor:'Работа', sSupply:function(p){return 'Расходные материалы ('+p+'% от работы)';}, sDisc:'Скидка', sSub:'Промежуточный итог', sTax:'Налог с продаж', sFee:function(p){return 'Комиссия за карту ('+p+'%)';}, total:'Итого',
+    sParts:'Запчасти', sLabor:'Работа', sSupply:function(p){return 'Расходные материалы ('+p+'% от работы)';}, sDisc:'Скидка', sSub:'Промежуточный итог', sTax:'Налог с продаж', sFee:function(p){return 'Надбавка за кредитную карту ('+p+'%)';}, total:'Итого',
     paid:'ОПЛАЧЕНО', cash:'Наличные', card:'Карта', cash_card:'Наличные + карта', zelle:'Zelle', check:'Чек', notes:'Примечание',
     by:function(n){return 'Все работы выполнил '+n+'.';},
     wTitle:'Гарантия на запчасти',
@@ -374,7 +376,7 @@ function read(){
   var d={};FIELDS.forEach(function(f){d[f]=$(f).value.trim();});
   d.v_vin=d.v_vin.toUpperCase();d.v_plate=d.v_plate.toUpperCase();
   d.items=readItems();d.pay=radio('pay');d.lang=radio('lang')||'en';
-  d.emailClient=$('emailClient').checked;d.shopCopy=$('shopCopy').checked;
+  d.emailClient=$('emailClient').checked;d.shopCopy=$('shopCopy').checked;d.debit=$('debit').checked;
   var s={parts:0,labor:0};
   d.items.forEach(function(i){s.parts+=i.partAmt;s.labor+=i.laborAmt;});
   s.parts=r2(s.parts);s.labor=r2(s.labor);
@@ -389,7 +391,7 @@ function read(){
   var base=r2(s.subtotal+s.tax);
   var cash=d.pay==='cash_card'?r2(num(d.payCash)):0;
   var cardBase=d.pay==='card'?base:d.pay==='cash_card'?r2(base-cash):0;
-  s.feePct=num(d.cardFee);s.fee=cardBase>0?r2(cardBase*s.feePct/100):0;
+  s.feePct=num(d.cardFee);s.fee=cardBase>0&&!d.debit?r2(cardBase*s.feePct/100):0;
   s.total=r2(base+s.fee);
   d.sum=s;
   // How the total was paid, for the separate Cash / Card / Zelle / Check sheets.
@@ -406,7 +408,8 @@ function update(){
   $('t_parts').textContent=money(s.parts);$('t_labor').textContent=money(s.labor);$('t_supply').textContent=money(s.supply);
   $('t_disc').textContent=s.discount?'−'+money(s.discount):money(0);
   $('t_tax').textContent=money(s.tax);$('t_fee').textContent=money(s.fee);
-  $('r_fee').hidden=!(d.pay==='card'||d.pay==='cash_card');
+  var byCard=d.pay==='card'||d.pay==='cash_card';
+  $('r_fee').hidden=!byCard||d.debit;$('debitRow').hidden=!byCard;
   $('t_total').textContent=money(s.total);$('barSum').textContent=money(s.total);
   $('splitRow').hidden=d.pay!=='cash_card';
   $('payCard').value=d.pay==='cash_card'&&d.payCash?d.paid.card.toFixed(2):'';
@@ -414,7 +417,7 @@ function update(){
 }
 
 /* ---------- draft (kept on this device until saved) ---------- */
-function saveDraft(){var d=read();LS.set('fa_inv_draft',JSON.stringify(d));if(d.taxRate)LS.set('fa_inv_rate',d.taxRate);if(d.supplyPct)LS.set('fa_inv_supply',d.supplyPct);if(d.cardFee)LS.set('fa_inv_fee',d.cardFee);if(d.tech)LS.set('fa_inv_tech',d.tech);}
+function saveDraft(){var d=read();LS.set('fa_inv_draft',JSON.stringify(d));if(d.taxRate)LS.set('fa_inv_rate',d.taxRate);if(d.supplyPct)LS.set('fa_inv_supply',d.supplyPct);if(d.cardFee)LS.set('fa_inv_fee3',d.cardFee);if(d.tech)LS.set('fa_inv_tech',d.tech);}
 function loadDraft(){
   var d=null;try{d=JSON.parse(LS.get('fa_inv_draft')||'null');}catch(e){}
   resetForm();
@@ -423,7 +426,7 @@ function loadDraft(){
   if(d.items&&d.items.length){$('items').innerHTML='';d.items.forEach(function(i){addItem(i);});}
   if(d.pay)document.querySelector('input[name="pay"][value="'+d.pay+'"]').checked=true;
   if(d.lang)document.querySelector('input[name="lang"][value="'+d.lang+'"]').checked=true;
-  $('emailClient').checked=!!d.emailClient;$('shopCopy').checked=!!d.shopCopy;
+  $('emailClient').checked=!!d.emailClient;$('shopCopy').checked=!!d.shopCopy;$('debit').checked=!!d.debit;
   if(d.uid)pendingUid=d.uid;
 }
 var pendingUid=null;
@@ -431,11 +434,11 @@ function resetForm(){
   FIELDS.forEach(function(f){$(f).value='';$(f).classList.remove('bad');});
   $('date').value=todayISO();$('dateIn').value=todayISO();$('due').value=todayISO();$('discKind').value='usd';
   $('taxRate').value=LS.get('fa_inv_rate')||DEFAULT_TAX;$('supplyPct').value=LS.get('fa_inv_supply')||DEFAULT_SUPPLY;
-  $('cardFee').value=LS.get('fa_inv_fee')||DEFAULT_CARD_FEE;$('tech').value=LS.get('fa_inv_tech')||SHOP.owner;
+  $('cardFee').value=LS.get('fa_inv_fee3')||DEFAULT_CARD_FEE;$('tech').value=LS.get('fa_inv_tech')||SHOP.owner;
   $('items').innerHTML='';addItem();addItem();
   document.querySelectorAll('input[name="pay"]').forEach(function(r){r.checked=false;});
   document.querySelector('input[name="lang"][value="en"]').checked=true;
-  $('emailClient').checked=false;$('shopCopy').checked=false;
+  $('emailClient').checked=false;$('shopCopy').checked=false;$('debit').checked=false;
   pendingUid=null;msg('');
 }
 
