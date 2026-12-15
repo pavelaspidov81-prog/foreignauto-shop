@@ -14,6 +14,7 @@ import os, re
 from html.parser import HTMLParser
 
 from _brands import BRANDS
+from _services import SERVICES
 import _legal
 
 SITE = 'https://foreignauto.shop/'
@@ -125,7 +126,7 @@ def build(page, lang, src=None):
            '<link rel="alternate" hreflang="x-default" href="%s">\n') % (url[(page, 'en')], url[(page, 'ru')], url[(page, 'en')])
     s = s.replace('<meta name="robots"', alt + '<meta name="robots"', 1)
     if page != 'index':
-        s = re.sub(r'("@type": "AboutPage", "url": ")[^"]*(", "name": ")[^"]*"', lambda m: m.group(1) + url[(page, lang)] + m.group(2) + title + '"', s)
+        s = re.sub(r'("@type": "(?:AboutPage|WebPage)", "url": ")[^"]*(", "name": ")[^"]*"', lambda m: m.group(1) + url[(page, lang)] + m.group(2) + title + '"', s)
     # language switch becomes links between the two versions
     links = {'en': url[(page, 'en')].replace(SITE, '/'), 'ru': url[(page, 'ru')].replace(SITE, '/')}
     sw = ('<div class="lang" role="group" aria-label="Language">\n'
@@ -226,6 +227,99 @@ def brand_source(b):
     return head + main + foot
 
 
+SVC_CSS = """<style>
+.svc-faq{display:grid;gap:16px;max-width:820px;margin-inline:auto}
+.svc-faq .val h3{font-size:1.1rem}
+</style>
+"""
+
+
+def service_source(v):
+    """A service page: the about page's header, footer and scripts around new content."""
+    shell = open(os.path.join(HERE, '_src', 'about.html'), encoding='utf-8').read()
+    head, rest = shell.split('<main id="top">', 1)
+    foot = rest.split('</main>', 1)[1]
+    head = head.replace(' aria-current="page"', '').replace('</head>', SVC_CSS + '</head>', 1)
+    head = head.replace('"@type": "AboutPage"', '"@type": "WebPage"')
+    url_en = SITE + v['slug'] + '.html'
+    ld = ('<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Service", '
+          f'"serviceType": "{v["service"]}", "name": "{v["service"]} in Aurora, CO", "url": "{url_en}", '
+          '"provider": {"@id": "https://foreignauto.shop/#business"}, '
+          '"areaServed": [{"@type": "City", "name": "Aurora, CO"}, {"@type": "City", "name": "Centennial, CO"}, {"@type": "City", "name": "Denver, CO"}]}</script>\n')
+    head = head.replace('<link rel="icon"', ld + '<link rel="icon"', 1)
+    jobs = ''.join(f'<div class="val"><h3>{span(j[0], j[2])}</h3><p>{span(j[1], j[3])}</p></div>' for j in v['jobs'])
+    signs = ''.join(f'<li>{span(en, ru)}</li>' for en, ru in v['signs'])
+    faq = ''.join(f'<div class="val"><h3>{span(q[0], q[2])}</h3><p>{span(q[1], q[3])}</p></div>' for q in v['faq'])
+    others = ''.join(f'<a class="make" href="{o["slug"]}.html">{span(*o["name"])}</a>' for o in SERVICES if o is not v)
+    main = f'''<main id="top">
+ <div class="hero-zone backdrop" style="--bd:url(img/bg-shop.jpg)">
+  <div class="wrap about-hero">
+    <div class="ah-grid">
+      <div>
+        <p class="eyebrow">{span('Services · Aurora, CO', 'Услуги · Аврора, Колорадо')}</p>
+        <h1 style="margin-top:20px">{span(*v['h1'])}</h1>
+        <p class="lede" style="margin-top:20px">{span(*v['lede'])}</p>
+        <div class="cta" style="margin-top:28px">
+          <a class="btn btn-main" href="tel:+17209373445">{span('Call (720) 937-3445', 'Позвонить (720) 937-3445')}</a>
+          <a class="btn btn-line" href="./#book">{span('Book a visit', 'Записаться')}</a>
+        </div>
+      </div>
+      <figure class="photo"><img src="img/{v['photo']}" alt="{v['photo_alt'][0]}" fetchpriority="high"></figure>
+    </div>
+  </div>
+ </div>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">{span('What we do', 'Что делаем')}</p>
+        <h2>{span('How we handle <em>' + v['name'][0].lower() + '</em>', 'Как мы работаем: <em>' + v['name'][1].lower() + '</em>')}</h2>
+      </div>
+      <div class="values bp-jobs">{jobs}</div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap makes-split bp-models">
+      <div class="sec-head" style="margin:0">
+        <p class="eyebrow">{span('When to come in', 'Когда пора к нам')}</p>
+        <h2>{span('Signs your car <em>needs a look</em>', 'Признаки, что машину <em>пора показать</em>')}</h2>
+        <p>{span('Every repair starts with photos and a written estimate sent to your phone. Work begins only after your OK, and parts and labor carry a 12-month warranty. Diagnostics are free.', 'Любой ремонт начинается с фото и письменной сметы на ваш телефон. К работе приступаем только после вашего согласия, а на запчасти и работу даём гарантию 12 месяцев. Диагностика бесплатная.')}</p>
+      </div>
+      <ul class="mk-list">{signs}</ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head center">
+        <p class="eyebrow">{span('Questions', 'Вопросы')}</p>
+        <h2>{span('Good to know', 'Полезно знать')}</h2>
+      </div>
+      <div class="svc-faq">{faq}</div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">{span('Other services', 'Другие услуги')}</p>
+        <h2>{span('Need something else?', 'Нужно что-то другое?')}</h2>
+        <p>{span('Foreign Auto 5280 is at 3720 S Ouray Way in the Mission Viejo area of Aurora. We fix Japanese, Korean, European and American cars, everything except fully electric ones.', 'Foreign Auto 5280 находится по адресу 3720 S Ouray Way, район Mission Viejo в Авроре. Чиним японские, корейские, европейские и американские машины, всё, кроме электромобилей.')}</p>
+      </div>
+      <div class="makes">{others}<a class="make" href="./#services">{span('All services', 'Все услуги')}</a></div>
+    </div>
+  </section>
+</main>'''
+    return head + main + foot
+
+
+def add_service_meta(v):
+    META[(v['slug'], 'en')] = (v['title'][0], v['desc'][0])
+    META[(v['slug'], 'ru')] = (v['title'][1], v['desc'][1])
+    RU_ATTRS['alt="%s"' % v['photo_alt'][0]] = 'alt="%s"' % v['photo_alt'][1]
+
+
 LEGAL_CSS = """<style>
 .legal{max-width:780px;padding-block:24px 80px}
 .legal h1{margin:8px 0 6px;font-size:clamp(2rem,5vw,2.8rem)}
@@ -286,9 +380,14 @@ if __name__ == '__main__':
         src = brand_source(b)
         for lang in ('en', 'ru'):
             print('wrote', os.path.relpath(build(b['slug'], lang, src), HERE))
+    for v in SERVICES:
+        add_service_meta(v)
+        src = service_source(v)
+        for lang in ('en', 'ru'):
+            print('wrote', os.path.relpath(build(v['slug'], lang, src), HERE))
     for page in ('privacy', 'cookies'):
         for lang in ('en', 'ru'):
             META[(page, lang)] = _legal.TITLES[(page, lang)][:2]
             print('wrote', os.path.relpath(build(page, lang, legal_source(page)), HERE))
-    write_sitemap(['index', 'about'] + [b['slug'] for b in BRANDS] + ['privacy', 'cookies'])
+    write_sitemap(['index', 'about'] + [b['slug'] for b in BRANDS] + [v['slug'] for v in SERVICES] + ['privacy', 'cookies'])
     print('wrote sitemap.xml')
