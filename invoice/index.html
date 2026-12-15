@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Инвойс · Foreign Auto 5280</title>
+<style>
+:root{--bg:#F1F4F7;--panel:#fff;--ink:#1E2833;--muted:#5F6B78;--line:#DFE5EC;--blue:#3F6FA8;--blue-soft:#E4ECF5;--red:#B3261E;--ok:#1E7A46}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:860px;margin:0 auto;padding:16px 16px 120px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+header.top img{height:34px;width:auto}
+header.top .sp{flex:1}
+.link{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;padding:6px}
+h1{font-size:1.35rem;margin:6px 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.grid .wide{grid-column:1/-1}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.85rem;color:var(--muted)}
+label b{color:var(--red);font-weight:600}
+input,select,textarea{display:block;width:100%;margin-top:4px;font:inherit;color:var(--ink);background:#fff;border:1px solid #C9D2DC;border-radius:10px;padding:10px 11px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+.bad{border-color:var(--red)!important;background:#FFF5F4}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{display:grid;grid-template-columns:140px minmax(0,1fr) 64px 100px 70px 100px 40px;grid-template-areas:"pn d q p h l x" "o o o o o tot tot";gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.item .pn{grid-area:pn}.item .d{grid-area:d}.item .q{grid-area:q}.item .p{grid-area:p}.item .h{grid-area:h}.item .l{grid-area:l}.item .x{grid-area:x}.item .oem{grid-area:o}
+.item .lt{grid-area:tot;text-align:right;font-weight:600;font-size:.95rem;padding-bottom:2px}
+.item input,.item select{margin-top:0}
+.item .oem{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:0}
+.item .oem input{width:20px;height:20px;min-height:0;margin:0}
+.imp{margin-top:12px;border:1px dashed var(--blue);border-radius:12px;padding:12px;background:#F7FAFD}
+.imp textarea{min-height:110px;font-size:13px;white-space:pre;overflow:auto}
+.imp .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.imp .map select{min-height:38px;padding:6px 8px}
+.imp table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.imp th,.imp td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.imp td.r,.imp th.r{text-align:right}
+.imp .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.item .x{min-height:44px;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer}
+@media(max-width:700px){.item{grid-template-columns:1fr 1fr 40px;grid-template-areas:"d d x" "pn pn pn" "q p p" "h l l" "o tot tot"}}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--blue);background:#fff;color:var(--blue);font:inherit;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid #C9D2DC;border-radius:10px;padding:0 14px;min-height:44px;color:var(--ink);font-size:1rem;cursor:pointer}
+.seg input{width:auto;min-height:0;margin:0}
+.seg label:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}
+.check{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:.95rem;margin-top:10px}
+.check input{width:22px;height:22px;min-height:0;margin:0}
+.totals{margin-left:auto;max-width:320px}
+.totals div{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.totals .grand{font-weight:700;font-size:1.15rem;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.totals span:first-child{padding-right:10px}
+.totals input{width:64px;display:inline-block;min-height:34px;padding:4px 6px;margin:0 4px;text-align:right}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar .sum{flex:1;font-weight:700;font-size:1.1rem}
+.msg{border-radius:12px;padding:12px 14px;margin-bottom:14px;display:none}
+.msg.err{display:block;background:#FDECEA;color:#7A1C16}
+.msg.info{display:block;background:var(--blue-soft);color:#1F3045}
+.done{text-align:center}
+.done .no{font-size:2rem;font-weight:800;letter-spacing:.02em;margin:6px 0}
+.done .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.lock{max-width:380px;margin:12vh auto 0;text-align:center}
+.lock img{width:100%;max-width:300px;margin-bottom:18px}
+.lock input{text-align:center;font-size:1.3rem;letter-spacing:.3em}
+.lock .btn{width:100%;margin-top:10px}
+.hint{font-size:.85rem;color:var(--muted)}
+[hidden]{display:none!important}
+#print{display:none}
+@media print{
+  @page{size:letter;margin:12mm}
+  html,body{background:#fff}
+  .app,.bar{display:none!important}
+  #print{display:block}
+  .inv-page{break-after:page;page-break-after:always}
+  .inv-page:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+<style id="inv-css">
+.inv{font-family:Helvetica,Arial,sans-serif;color:#1E2833;font-size:12px;line-height:1.35}
+.inv table{border-collapse:collapse;width:100%}
+.inv td,.inv th{vertical-align:top;padding:0}
+.inv .logo{height:42px;width:auto}
+.inv .shop{font-size:11px;color:#5F6B78;margin-top:6px}
+.inv .ttl{font-size:22px;font-weight:bold;letter-spacing:1px;text-align:right}
+.inv .meta{text-align:right;font-size:12px;margin-top:4px}
+.inv .copy{display:inline-block;margin-top:6px;border:1px solid #1E2833;padding:2px 8px;font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.inv .rule{border-top:2px solid #1E2833;margin:12px 0}
+.inv .lbl{font-size:9px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#5F6B78;margin-bottom:3px}
+.inv .box td{padding-right:14px}
+.inv .kv td{padding:1px 8px 1px 0;font-size:11.5px}
+.inv .kv td.k{color:#5F6B78;white-space:nowrap;width:1%}
+.inv .sums .st td{border-top:1px solid #DFE5EC;font-weight:bold}
+.inv .lines{margin-top:14px}
+.inv .lines th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#5F6B78;text-align:left;border-bottom:1px solid #1E2833;padding:5px 6px}
+.inv .lines td{border-bottom:1px solid #DFE5EC;padding:6px}
+.inv .lines th,.inv .lines td{padding:5px 5px}
+.inv .lines td.pnc{white-space:nowrap;font-size:11px}
+.inv .lines .oemt{font-size:10px;color:#5F6B78}
+.inv .terms{font-size:10.5px;margin-top:8px}
+.inv .terms i{color:#5F6B78}
+.inv .by{margin-top:10px;font-size:11px}
+.inv .r{text-align:right}
+.inv .sums{width:330px;margin-left:auto;margin-top:10px}
+.inv .sums td{padding:3px 6px}
+.inv .sums .g td{font-weight:bold;font-size:15px;border-top:2px solid #1E2833;padding-top:6px}
+.inv .paid{margin-top:8px;text-align:right;font-weight:bold}
+.inv .notes{margin-top:10px}
+.inv .war{break-inside:avoid;page-break-inside:avoid;margin-top:16px;border:2px solid #1E2833;padding:10px 12px}
+.inv .war h3{margin:0 0 6px;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.inv .war p{margin:0 0 6px;font-size:10.5px}
+.inv .war ul{margin:0 0 6px 16px;padding:0;font-size:10.5px}
+.inv .sig{margin-top:26px}
+.inv .sig td{width:50%;padding-right:24px}
+.inv .sig .ln{border-top:1px solid #1E2833;padding-top:3px;font-size:10px;color:#5F6B78}
+.inv .foot{margin-top:16px;font-size:10px;color:#5F6B78;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- PIN screen -->
+<div class="app" id="lockView" hidden>
+  <div class="lock">
+    <img src="logo.png" alt="Foreign Auto 5280">
+    <p>Введите PIN мастерской</p>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">
+    <button class="btn primary" id="pinBtn">Войти</button>
+    <p class="hint" id="pinMsg"></p>
+  </div>
+</div>
+
+<!-- Form -->
+<div class="app" id="formView" hidden>
+  <header class="top">
+    <img src="logo.png" alt="Foreign Auto 5280">
+    <span class="sp"></span>
+    <button class="link" id="newBtn" type="button">Новый инвойс</button>
+  </header>
+  <h1>Инвойс и гарантия</h1>
+  <div class="msg" id="msg"></div>
+
+  <div class="card">
+    <h2>Клиент</h2>
+    <div class="grid">
+      <label>Имя и фамилия <b>*</b><input id="c_name" autocomplete="off"></label>
+      <label>Телефон <b>*</b><input id="c_phone" type="tel" autocomplete="off"></label>
+      <label>Email клиента<input id="c_email" type="email" autocomplete="off" placeholder="если хочет копию на почту"></label>
+      <label>Адрес<input id="c_addr" autocomplete="off"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Машина</h2>
+    <div class="grid">
+      <label>Год, марка, модель <b>*</b><input id="v_car" autocomplete="off" placeholder="2015 Toyota Camry"></label>
+      <label>VIN<input id="v_vin" autocomplete="off" maxlength="17" style="text-transform:uppercase"></label>
+      <label>Пробег<input id="v_miles" inputmode="numeric" autocomplete="off"></label>
+      <label>Номер (plate)<input id="v_plate" autocomplete="off" style="text-transform:uppercase"></label>
+      <label>Дата, когда пригнали машину<input id="dateIn" type="date"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Работы и запчасти</h2>
+    <div class="items" id="items"></div>
+    <div class="addrow">
+      <button class="btn" type="button" id="addLine">+ Строка</button>
+      <button class="btn" type="button" id="impBtn">Вставить из Worldpac</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">В одной строке может быть запчасть, работа или и то и другое. Сумма строки: кол. × цена детали + цена работы.</p>
+    <div class="imp" id="imp" hidden>
+      <div class="hint">В speedDIAL выделите строки заказа или инвойса (лучше вместе с заголовками), нажмите Ctrl+C и вставьте сюда. Цена берётся из колонки list price; после добавления её можно поправить в строке.</div>
+      <textarea id="impText" placeholder="Вставьте сюда скопированные строки"></textarea>
+      <div id="impOut"></div>
+      <div class="btns">
+        <button class="btn primary" type="button" id="impAdd" disabled>Добавить запчасти</button>
+        <button class="btn" type="button" id="impClose">Закрыть</button>
+      </div>
+    </div>
+    <div class="totals" style="margin-top:16px">
+      <div><span>Запчасти</span><span id="t_parts">$0.00</span></div>
+      <div><span>Работа</span><span id="t_labor">$0.00</span></div>
+      <div><span>Shop supply<input id="supplyPct" inputmode="decimal">% от работы</span><span id="t_supply">$0.00</span></div>
+      <div><span>Скидка<input id="discount" inputmode="decimal" placeholder="0">
+        <select id="discKind" style="display:inline-block;width:auto;min-height:34px;padding:2px 6px;margin:0"><option value="usd">$</option><option value="pct">%</option></select></span><span id="t_disc">$0.00</span></div>
+      <div><span>Налог<input id="taxRate" inputmode="decimal">%</span><span id="t_tax">$0.00</span></div>
+      <div id="r_fee" hidden><span>Комиссия за кредитку<input id="cardFee" inputmode="decimal">%</span><span id="t_fee">$0.00</span></div>
+      <div class="grand"><span>Итого</span><span id="t_total">$0.00</span></div>
+      <p class="hint" style="margin:6px 0 0">Налог считается с запчастей и shop supply, работа не облагается. Скидка делится пропорционально.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Оплата и оформление</h2>
+    <div class="grid">
+      <div class="wide"><label>Способ оплаты <b>*</b></label>
+        <div class="seg" id="paySeg">
+          <label><input type="radio" name="pay" value="cash"> Наличные</label>
+          <label><input type="radio" name="pay" value="card"> Карта</label>
+          <label><input type="radio" name="pay" value="cash_card"> Наличные + карта</label>
+          <label><input type="radio" name="pay" value="zelle"> Zelle</label>
+          <label><input type="radio" name="pay" value="check"> Чек</label>
+        </div>
+      </div>
+      <div class="wide" id="splitRow" hidden><div class="grid">
+        <label>Из них наличными, $ <b>*</b><input id="payCash" inputmode="decimal" autocomplete="off"></label>
+        <label>Картой, $<input id="payCard" readonly tabindex="-1" style="background:#F1F4F7"></label>
+      </div></div>
+      <label class="check wide" id="debitRow" hidden style="margin-top:0"><input type="checkbox" id="debit"> Дебетовая карта: без комиссии (по закону Колорадо)</label>
+      <label>Дата инвойса<input id="date" type="date"></label>
+      <label>Оплатить до<input id="due" type="date"></label>
+      <label class="wide">Кто делал ремонт<input id="tech" autocomplete="off" placeholder="Pavel Aspidov"></label>
+      <label class="wide">Примечание (будет на инвойсе)<textarea id="notes"></textarea></label>
+      <div class="wide"><label>Язык документа для клиента</label>
+        <div class="seg">
+          <label><input type="radio" name="lang" value="en"> English</label>
+          <label><input type="radio" name="lang" value="ru"> Русский</label>
+        </div>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="emailClient"> Отправить клиенту копию на email</label>
+    <label class="check"><input type="checkbox" id="shopCopy"> Печатать ещё копию для мастерской (с подписью клиента)</label>
+  </div>
+</div>
+
+<!-- Done -->
+<div class="app" id="doneView" hidden>
+  <header class="top"><img src="logo.png" alt="Foreign Auto 5280"></header>
+  <div class="card done">
+    <div class="hint">Инвойс сохранён</div>
+    <div class="no" id="doneNo"></div>
+    <div id="doneInfo" class="hint"></div>
+    <div class="btns">
+      <button class="btn primary" id="printBtn" type="button">Печать для клиента</button>
+      <button class="btn" id="againBtn" type="button">Новый инвойс</button>
+    </div>
+  </div>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <div class="sum" id="barSum">$0.00</div>
+    <button class="btn primary" id="saveBtn" type="button">Оформить и сохранить</button>
+  </div>
+</div>
+
+<div id="print"></div>
+
+<script>
+/* ===== Settings =====
+   SCRIPT_URL: the Google Apps Script web app address (ends in /exec).
+   Leave empty to run in demo mode: nothing is saved or sent, numbers start with DEMO. */
+var SCRIPT_URL = '';
+var DEFAULT_TAX = '4.75'; // rate set by the owner (2026-12-15); the printed invoice shows the tax amount, not the rate
+
+var SHOP = {
+  name: 'Foreign Auto 5280 LLC',
+  addr: '3720 S Ouray Way, Aurora, CO 80013',
+  phone: '(720) 937-3445',
+  web: 'foreignauto.shop',
+  email: 'foreignauto5280@gmail.com',
+  owner: 'Pavel Aspidov'
+};
+var DEFAULT_SUPPLY = '3';   // shop supply fee, % of labor
+var DEFAULT_CARD_FEE = '3'; // credit card surcharge, %. Colorado (C.R.S. 5-2-212) allows up to 2%, or up to the processing fee the shop
+                            // actually pays (3% per the owner). Never on debit cards; a sign in the shop must say so.
+var WARRANTY_MILES = 12000;
+
+var T = {
+  en: {
+    invoice:'INVOICE', no:'No.', date:'Date', copyC:'Customer copy', copyS:'Shop copy',
+    billTo:'Bill to', customer:'Customer', phone:'Phone', addr:'Address', vehicle:'Vehicle', vin:'VIN #', plate:'License #', miles:'Odometer', mi:'miles', dateIn:'Date vehicle brought in',
+    due:'Payment due', terms:'Payment terms', termsText:'Cash, check, Zelle, or credit card',
+    feeNote:function(p){return 'Credit card payments carry a '+p+'% surcharge, which does not exceed our card processing cost. No surcharge on cash, check, Zelle or debit card payments.';},
+    pn:'Part No.', desc:'Description', qty:'Qty', pprice:'Part price', hours:'Hours', lprice:'Labor price', amount:'Line total', oem:'(new OEM)',
+    sParts:'Parts', sLabor:'Labor', sSupply:function(p){return 'Shop supply fee ('+p+'% of labor)';}, sDisc:'Discount', sSub:'Subtotal', sTax:'Sales tax', sFee:function(p){return 'Credit card surcharge ('+p+'%)';}, total:'Total',
+    paid:'PAID', cash:'Cash', card:'Card', cash_card:'Cash + card', zelle:'Zelle', check:'Check', notes:'Notes',
+    by:function(n){return 'All repairs were completed by '+n+'.';},
+    wTitle:'Parts warranty',
+    wText:function(until,miles){return '<p>We warrant all parts sold on this invoice to be free from defects in material or workmanship for <b>1 year (through '+until+') or '+WARRANTY_MILES.toLocaleString('en-US')+' miles'+(miles?' (up to '+miles+' miles on the odometer)':'')+', whichever occurs first</b>.</p>'+
+      '<p>To make a claim, call or text '+SHOP.phone+' and show this invoice or give its number.</p>'+
+      '<p>The warranty does not cover:</p><ul>'+
+      '<li>oil, filters or other items supplied by the customer;</li>'+
+      '<li>damage from accidents, misuse, overheating, neglect, lack of maintenance, racing or commercial use;</li>'+
+      '<li>parts that someone else has removed, repaired or reinstalled;</li>'+
+      '<li>normal wear, and parts or systems not replaced on this invoice;</li>'+
+      '<li>towing, rental cars, lost time and other incidental costs.</li></ul>';},
+    sigCust:'Customer signature', sigShop:'Foreign Auto 5280',
+    thanks:'Thank you for your business!'
+  },
+  ru: {
+    invoice:'ИНВОЙС', no:'№', date:'Дата', copyC:'Экземпляр клиента', copyS:'Экземпляр мастерской',
+    billTo:'Клиент', customer:'Клиент', phone:'Телефон', addr:'Адрес', vehicle:'Автомобиль', vin:'VIN', plate:'Номер', miles:'Пробег', mi:'миль', dateIn:'Дата приёма машины',
+    due:'Оплатить до', terms:'Способы оплаты', termsText:'наличные, чек, Zelle или кредитная карта',
+    feeNote:function(p){return 'При оплате кредитной картой добавляется '+p+'%; это не больше комиссии, которую мы платим за обработку карты. Наличные, чек, Zelle и дебетовая карта без надбавки.';},
+    pn:'№ детали', desc:'Описание', qty:'Кол.', pprice:'Цена детали', hours:'Часы', lprice:'Работа', amount:'Сумма', oem:'(новая OEM)',
+    sParts:'Запчасти', sLabor:'Работа', sSupply:function(p){return 'Расходные материалы ('+p+'% от работы)';}, sDisc:'Скидка', sSub:'Промежуточный итог', sTax:'Налог с продаж', sFee:function(p){return 'Надбавка за кредитную карту ('+p+'%)';}, total:'Итого',
+    paid:'ОПЛАЧЕНО', cash:'Наличные', card:'Карта', cash_card:'Наличные + карта', zelle:'Zelle', check:'Чек', notes:'Примечание',
+    by:function(n){return 'Все работы выполнил '+n+'.';},
+    wTitle:'Гарантия на запчасти',
+    wText:function(until,miles){return '<p>Мы гарантируем отсутствие дефектов материала и изготовления у всех запчастей из этого инвойса в течение <b>1 года (до '+until+' включительно) или '+WARRANTY_MILES.toLocaleString('ru-RU')+' миль'+(miles?' (до '+miles+' миль на одометре)':'')+', в зависимости от того, что наступит раньше</b>.</p>'+
+      '<p>Для обращения по гарантии позвоните или напишите на '+SHOP.phone+' и покажите этот инвойс или назовите его номер.</p>'+
+      '<p>Гарантия не распространяется на:</p><ul>'+
+      '<li>масло, фильтры и другое, что привёз клиент;</li>'+
+      '<li>повреждения после аварии, неправильной эксплуатации, перегрева, отсутствия обслуживания, гонок или коммерческого использования;</li>'+
+      '<li>запчасти, которые снимал, чинил или переустанавливал кто-то другой;</li>'+
+      '<li>естественный износ, а также детали и системы, которые не менялись по этому инвойсу;</li>'+
+      '<li>эвакуатор, аренду машины, потерю времени и другие сопутствующие расходы.</li></ul>';},
+    sigCust:'Подпись клиента', sigShop:'Foreign Auto 5280',
+    thanks:'Спасибо, что выбрали нас!'
+  }
+};
+
+var $ = function(id){return document.getElementById(id);};
+var LS = {
+  get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},
+  set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}},
+  del:function(k){try{localStorage.removeItem(k);}catch(e){}}
+};
+var DEMO = !SCRIPT_URL;
+var last = null;   // {no, html pages, data}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function money(n){return '$'+(Math.round(n*100)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function num(v){v=String(v||'').replace(/[$,\s]/g,'').replace(',', '.');var n=parseFloat(v);return isFinite(n)?n:0;}
+function todayISO(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function plusYear(iso){var p=iso.split('-').map(Number);var d=new Date(p[0]+1,p[1]-1,p[2]);if(d.getMonth()!==p[1]-1)d=new Date(p[0]+1,p[1],0);return d;}
+function fmtDate(d,lang){if(typeof d==='string'){var p=d.split('-').map(Number);d=new Date(p[0],p[1]-1,p[2]);}
+  return lang==='ru'?d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+
+/* ---------- items ---------- */
+function addItem(data){
+  data=data||{};
+  var row=document.createElement('div');row.className='item';
+  row.innerHTML='<label class="pn">№ детали<input class="it-pn" autocomplete="off"></label>'+
+    '<label class="d">Описание<input class="it-desc" autocomplete="off"></label>'+
+    '<label class="q">Кол.<input class="it-qty" inputmode="decimal" value="1"></label>'+
+    '<label class="p">Цена детали, $<input class="it-price" inputmode="decimal"></label>'+
+    '<label class="h">Часы<input class="it-hours" inputmode="decimal"></label>'+
+    '<label class="l">Работа, $<input class="it-labor" inputmode="decimal"></label>'+
+    '<button class="x" type="button" aria-label="Удалить строку">&times;</button>'+
+    '<label class="oem"><input type="checkbox" class="it-oem"> Новая OEM</label>'+
+    '<div class="lt"></div>';
+  var f=function(c,v){if(v!=null&&v!=='')row.querySelector(c).value=v;};
+  f('.it-pn',data.pn);f('.it-desc',data.desc);f('.it-qty',data.qty);f('.it-price',data.price);f('.it-hours',data.hours);f('.it-labor',data.labor);
+  row.querySelector('.it-oem').checked=data.oem!=null?!!data.oem:true;
+  row.querySelector('.x').onclick=function(){row.remove();update();};
+  $('items').appendChild(row);
+  return row;
+}
+function readItems(){
+  return Array.prototype.map.call(document.querySelectorAll('.item'),function(r){
+    var g=function(c){return r.querySelector(c).value.trim();};
+    var i={pn:g('.it-pn'),desc:g('.it-desc'),qty:g('.it-qty'),price:g('.it-price'),hours:g('.it-hours'),labor:g('.it-labor'),oem:r.querySelector('.it-oem').checked};
+    i.partAmt=Math.round(num(i.qty||1)*num(i.price)*100)/100;
+    i.laborAmt=Math.round(num(i.labor)*100)/100;
+    i.amount=Math.round((i.partAmt+i.laborAmt)*100)/100;
+    r.querySelector('.lt').textContent=i.amount?money(i.amount):'';
+    return i;
+  }).filter(function(i){return i.desc||i.price||i.labor;});
+}
+
+/* ---------- read / totals ---------- */
+var FIELDS=['c_name','c_phone','c_email','c_addr','v_car','v_vin','v_miles','v_plate','dateIn','date','due','tech','notes','taxRate','supplyPct','discount','discKind','cardFee','payCash'];
+function radio(name){var el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:'';}
+function r2(n){return Math.round(n*100)/100;}
+function read(){
+  var d={};FIELDS.forEach(function(f){d[f]=$(f).value.trim();});
+  d.v_vin=d.v_vin.toUpperCase();d.v_plate=d.v_plate.toUpperCase();
+  d.items=readItems();d.pay=radio('pay');d.lang=radio('lang')||'en';
+  d.emailClient=$('emailClient').checked;d.shopCopy=$('shopCopy').checked;d.debit=$('debit').checked;
+  var s={parts:0,labor:0};
+  d.items.forEach(function(i){s.parts+=i.partAmt;s.labor+=i.laborAmt;});
+  s.parts=r2(s.parts);s.labor=r2(s.labor);
+  s.supplyPct=num(d.supplyPct);s.supply=r2(s.labor*s.supplyPct/100);
+  var gross=r2(s.parts+s.labor+s.supply);
+  var dv=num(d.discount);s.discPct=d.discKind==='pct'?dv:0;
+  s.discount=Math.min(gross,r2(d.discKind==='pct'?gross*dv/100:dv));
+  s.subtotal=r2(gross-s.discount);
+  // Tax: parts and shop supplies are taxable, separately stated labor is not. The discount is spread evenly.
+  var taxable=gross?(s.parts+s.supply)*(1-s.discount/gross):0;
+  s.rate=num(d.taxRate);s.tax=r2(taxable*s.rate/100);
+  var base=r2(s.subtotal+s.tax);
+  var cash=d.pay==='cash_card'?r2(num(d.payCash)):0;
+  var cardBase=d.pay==='card'?base:d.pay==='cash_card'?r2(base-cash):0;
+  s.feePct=num(d.cardFee);s.fee=cardBase>0&&!d.debit?r2(cardBase*s.feePct/100):0;
+  s.total=r2(base+s.fee);
+  d.sum=s;
+  // How the total was paid, for the separate Cash / Card / Zelle / Check sheets.
+  d.paid={cash:0,card:0,zelle:0,check:0};
+  if(d.pay==='cash')d.paid.cash=s.total;
+  if(d.pay==='zelle')d.paid.zelle=s.total;
+  if(d.pay==='check')d.paid.check=s.total;
+  if(d.pay==='card')d.paid.card=s.total;
+  if(d.pay==='cash_card'){d.paid.cash=cash;d.paid.card=r2(cardBase+s.fee);}
+  return d;
+}
+function update(){
+  var d=read(),s=d.sum;
+  $('t_parts').textContent=money(s.parts);$('t_labor').textContent=money(s.labor);$('t_supply').textContent=money(s.supply);
+  $('t_disc').textContent=s.discount?'−'+money(s.discount):money(0);
+  $('t_tax').textContent=money(s.tax);$('t_fee').textContent=money(s.fee);
+  var byCard=d.pay==='card'||d.pay==='cash_card';
+  $('r_fee').hidden=!byCard||d.debit;$('debitRow').hidden=!byCard;
+  $('t_total').textContent=money(s.total);$('barSum').textContent=money(s.total);
+  $('splitRow').hidden=d.pay!=='cash_card';
+  $('payCard').value=d.pay==='cash_card'&&d.payCash?d.paid.card.toFixed(2):'';
+  saveDraft();
+}
+
+/* ---------- draft (kept on this device until saved) ---------- */
+function saveDraft(){var d=read();LS.set('fa_inv_draft',JSON.stringify(d));if(d.taxRate)LS.set('fa_inv_rate',d.taxRate);if(d.supplyPct)LS.set('fa_inv_supply',d.supplyPct);if(d.cardFee)LS.set('fa_inv_fee3',d.cardFee);if(d.tech)LS.set('fa_inv_tech',d.tech);}
+function loadDraft(){
+  var d=null;try{d=JSON.parse(LS.get('fa_inv_draft')||'null');}catch(e){}
+  resetForm();
+  if(!d)return;
+  FIELDS.forEach(function(f){if(d[f]!=null&&d[f]!=='')$(f).value=d[f];});
+  if(d.items&&d.items.length){$('items').innerHTML='';d.items.forEach(function(i){addItem(i);});}
+  if(d.pay)document.querySelector('input[name="pay"][value="'+d.pay+'"]').checked=true;
+  if(d.lang)document.querySelector('input[name="lang"][value="'+d.lang+'"]').checked=true;
+  $('emailClient').checked=!!d.emailClient;$('shopCopy').checked=!!d.shopCopy;$('debit').checked=!!d.debit;
+  if(d.uid)pendingUid=d.uid;
+}
+var pendingUid=null;
+function resetForm(){
+  FIELDS.forEach(function(f){$(f).value='';$(f).classList.remove('bad');});
+  $('date').value=todayISO();$('dateIn').value=todayISO();$('due').value=todayISO();$('discKind').value='usd';
+  $('taxRate').value=LS.get('fa_inv_rate')||DEFAULT_TAX;$('supplyPct').value=LS.get('fa_inv_supply')||DEFAULT_SUPPLY;
+  $('cardFee').value=LS.get('fa_inv_fee3')||DEFAULT_CARD_FEE;$('tech').value=LS.get('fa_inv_tech')||SHOP.owner;
+  $('items').innerHTML='';addItem();addItem();
+  document.querySelectorAll('input[name="pay"]').forEach(function(r){r.checked=false;});
+  document.querySelector('input[name="lang"][value="en"]').checked=true;
+  $('emailClient').checked=false;$('shopCopy').checked=false;$('debit').checked=false;
+  pendingUid=null;msg('');
+}
+
+/* ---------- document ---------- */
+function docHTML(d,no,copy,logo){
+  var t=T[d.lang]||T.en,s=d.sum;
+  var dash='<span style="color:#9AA5B1">—</span>';
+  var rows=d.items.map(function(i){
+    var hasPart=num(i.price)>0;
+    return '<tr><td class="pnc">'+(esc(i.pn)||'')+'</td><td>'+esc(i.desc)+(hasPart&&i.oem?'<div class="oemt">'+t.oem+'</div>':'')+'</td>'+
+      '<td class="r">'+(hasPart?esc(i.qty||'1'):dash)+'</td><td class="r">'+(hasPart?money(num(i.price)):dash)+'</td>'+
+      '<td class="r">'+(i.hours?esc(i.hours):dash)+'</td><td class="r">'+(i.laborAmt?money(i.laborAmt):dash)+'</td>'+
+      '<td class="r">'+money(i.amount)+'</td></tr>';
+  }).join('');
+  var info=[[t.customer,esc(d.c_name)],[t.phone,esc(d.c_phone)]];
+  if(d.c_email)info.push(['Email',esc(d.c_email)]);
+  if(d.c_addr)info.push([t.addr,esc(d.c_addr)]);
+  var car=[[t.vehicle,esc(d.v_car)]];
+  if(d.v_vin)car.push([t.vin,esc(d.v_vin)]);
+  if(d.v_plate)car.push([t.plate,esc(d.v_plate)]);
+  if(d.v_miles)car.push([t.miles,esc(d.v_miles)+' '+t.mi]);
+  if(d.dateIn)car.push([t.dateIn,fmtDate(d.dateIn,d.lang)]);
+  var kv=function(a){return a.map(function(x){return '<tr><td class="k">'+x[0]+'</td><td>'+x[1]+'</td></tr>';}).join('');};
+  var until=fmtDate(plusYear(d.date),d.lang);
+  var m=num(d.v_miles);var wMiles=m?(m+WARRANTY_MILES).toLocaleString(d.lang==='ru'?'ru-RU':'en-US'):'';
+  var line=function(a,b,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+a+'</td><td class="r">'+b+'</td></tr>';};
+  var sums=line(t.sParts,money(s.parts))+line(t.sLabor,money(s.labor))+
+    (s.supply?line(t.sSupply(s.supplyPct),money(s.supply)):'')+
+    (s.discount?line(t.sDisc+(s.discPct?' ('+s.discPct+'%)':''),'−'+money(s.discount)):'')+
+    line(t.sSub,money(s.subtotal),'st')+
+    (s.tax?line(t.sTax,money(s.tax)):'')+
+    (s.fee?line(t.sFee(s.feePct),money(s.fee)):'')+
+    line(t.total,money(s.total),'g');
+  var paid=d.pay==='cash_card'?t.cash+' '+money(d.paid.cash)+' + '+t.card+' '+money(d.paid.card):t[d.pay]+' · '+money(s.total);
+  return '<div class="inv">'+
+    '<table><tr><td>'+(logo?'<img class="logo" src="'+logo+'" alt="Foreign Auto 5280">':'<b style="font-size:18px">FOREIGN AUTO 5280</b>')+
+      '<div class="shop">'+SHOP.name+' · '+SHOP.addr+'<br>'+SHOP.phone+' · '+SHOP.email+' · '+SHOP.web+'</div></td>'+
+      '<td style="width:220px"><div class="ttl">'+t.invoice+'</div><div class="meta">'+t.no+' <b>'+no+'</b><br>'+t.date+': '+fmtDate(d.date,d.lang)+'</div>'+
+      '<div style="text-align:right"><span class="copy">'+(copy==='shop'?t.copyS:t.copyC)+'</span></div></td></tr></table>'+
+    '<div class="rule"></div>'+
+    '<table class="box"><tr><td style="width:50%"><div class="lbl">'+t.billTo+'</div><table class="kv">'+kv(info)+'</table></td>'+
+      '<td><div class="lbl">'+t.vehicle+'</div><table class="kv">'+kv(car)+'</table></td></tr></table>'+
+    '<div class="terms"><b>'+t.due+':</b> '+fmtDate(d.due||d.date,d.lang)+' &nbsp;·&nbsp; <b>'+t.terms+':</b> '+t.termsText+'<br><i>*'+t.feeNote(s.feePct||num(DEFAULT_CARD_FEE))+'</i></div>'+
+    '<table class="lines"><tr><th style="width:104px">'+t.pn+'</th><th>'+t.desc+'</th><th class="r" style="width:34px">'+t.qty+'</th><th class="r" style="width:70px">'+t.pprice+'</th><th class="r" style="width:42px">'+t.hours+'</th><th class="r" style="width:70px">'+t.lprice+'</th><th class="r" style="width:78px">'+t.amount+'</th></tr>'+rows+'</table>'+
+    '<table class="sums">'+sums+'</table>'+
+    (d.pay?'<div class="paid">'+t.paid+' · '+paid+'</div>':'')+
+    (d.tech?'<div class="by">'+t.by(esc(d.tech))+'</div>':'')+
+    (d.notes?'<div class="notes"><div class="lbl">'+t.notes+'</div>'+esc(d.notes).replace(/\n/g,'<br>')+'</div>':'')+
+    '<div class="war"><h3>'+t.wTitle+'</h3>'+t.wText(until,wMiles)+'</div>'+
+    '<table class="sig"><tr><td><div class="ln">'+t.sigCust+'</div></td><td><div class="ln">'+t.sigShop+'</div></td></tr></table>'+
+    '<div class="foot">'+t.thanks+'<br>'+SHOP.name+' · '+SHOP.owner+' (owner) · '+SHOP.addr+' · '+SHOP.phone+' · '+SHOP.email+'</div>'+
+  '</div>';
+}
+
+function logoData(){
+  return fetch('logo.png').then(function(r){return r.blob();}).then(function(b){
+    return new Promise(function(res){var fr=new FileReader();fr.onload=function(){res(fr.result);};fr.onerror=function(){res('');};fr.readAsDataURL(b);});
+  }).catch(function(){return '';});
+}
+
+/* ---------- validation ---------- */
+function validate(d){
+  var bad=[];
+  ['c_name','c_phone','v_car'].forEach(function(f){var ok=!!d[f];$(f).classList.toggle('bad',!ok);if(!ok)bad.push(f);});
+  if(d.c_email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.c_email)){$('c_email').classList.add('bad');bad.push('c_email');}else $('c_email').classList.remove('bad');
+  if(d.emailClient&&!d.c_email){$('c_email').classList.add('bad');bad.push('c_email');}
+  var ok=d.items.length&&d.items.every(function(i){return i.desc&&i.amount>0;});
+  document.querySelectorAll('.item').forEach(function(r){
+    var de=r.querySelector('.it-desc'),pr=r.querySelector('.it-price'),lb=r.querySelector('.it-labor');
+    var used=de.value.trim()||pr.value.trim()||lb.value.trim();var amt=num(pr.value)>0||num(lb.value)>0;
+    de.classList.toggle('bad',!!used&&!de.value.trim());pr.classList.toggle('bad',!!used&&!amt);lb.classList.toggle('bad',!!used&&!amt);
+  });
+  if(!ok)bad.push('items');
+  if(!d.pay)bad.push('pay');
+  var split=d.pay==='cash_card'&&!(d.paid.cash>0&&d.paid.card>0);
+  $('payCash').classList.toggle('bad',split);if(split)bad.push('split');
+  $('paySeg').style.outline=d.pay?'':'2px solid #B3261E';$('paySeg').style.borderRadius='10px';
+  var m={c_name:'имя клиента',c_phone:'телефон',v_car:'машину',c_email:'правильный email клиента',items:'хотя бы одну строку с описанием и ценой детали или работы',pay:'способ оплаты',split:'сколько заплатили наличными (меньше итога)'};
+  return bad.length?'Заполните: '+bad.filter(function(v,i,a){return a.indexOf(v)===i;}).map(function(b){return m[b];}).join(', ')+'.':'';
+}
+function msg(text,kind){var m=$('msg');m.className='msg'+(text?' '+(kind||'err'):'');m.textContent=text||'';if(text)m.scrollIntoView({behavior:'smooth',block:'center'});}
+
+/* ---------- server ---------- */
+function call(payload){
+  payload.pin=LS.get('fa_inv_pin')||'';
+  if(DEMO){
+    if(payload.action==='ping')return Promise.resolve({ok:true});
+    var n=Number(LS.get('fa_inv_demo')||'0')+1;LS.set('fa_inv_demo',String(n));
+    return new Promise(function(r){setTimeout(function(){r({ok:true,no:'DEMO-'+String(n).padStart(4,'0'),demo:true});},400);});
+  }
+  return fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+    .then(function(r){return r.json();});
+}
+
+function save(){
+  var d=read();var err=validate(d);
+  if(err){msg(err);return;}
+  msg('');
+  var btn=$('saveBtn');btn.disabled=true;btn.textContent='Сохраняю…';
+  if(!pendingUid){pendingUid=uid();}
+  d.uid=pendingUid;LS.set('fa_inv_draft',JSON.stringify(d));
+  logoData().then(function(logo){
+    var pages=['<div class="inv-page">'+docHTML(d,'{{NO}}','customer',logo)+'</div>'];
+    var pdfHtml='<html><head><meta charset="utf-8"><style>'+$('inv-css').textContent+'</style></head><body>'+docHTML(d,'{{NO}}','shop',logo)+'</body></html>';
+    var clientHtml=d.emailClient?'<html><head><meta charset="utf-8"><style>'+$('inv-css').textContent+'</style></head><body>'+docHTML(d,'{{NO}}','customer',logo)+'</body></html>':'';
+    return call({action:'save',uid:d.uid,data:strip(d),html:pdfHtml,clientHtml:clientHtml}).then(function(res){
+      if(!res||!res.ok){
+        if(res&&res.error==='pin'){LS.del('fa_inv_pin');showLock('PIN не подходит. Введите заново.');return;}
+        throw new Error(res&&res.error||'unknown');
+      }
+      var no=res.no;
+      if(d.shopCopy)pages.push('<div class="inv-page">'+docHTML(d,no,'shop',logo)+'</div>');
+      pages[0]=pages[0].replace(/\{\{NO\}\}/g,no);
+      last={no:no,pages:pages};
+      LS.set('fa_inv_last',JSON.stringify(last));
+      LS.del('fa_inv_draft');pendingUid=null;
+      showDone(no,d,res);
+    });
+  }).catch(function(e){
+    msg('Не получилось сохранить ('+e.message+'). Проверьте интернет и нажмите «Оформить» ещё раз: данные не потеряются, двойного инвойса не будет.');
+  }).then(function(){btn.disabled=false;btn.textContent='Оформить и сохранить';});
+}
+function strip(d){var c=JSON.parse(JSON.stringify(d));delete c.shopCopy;return c;}
+
+/* ---------- views ---------- */
+function show(v){['lockView','formView','doneView'].forEach(function(id){$(id).hidden=id!==v;});$('bar').hidden=v!=='formView';window.scrollTo(0,0);}
+function showLock(text){show('lockView');$('pinMsg').textContent=text||'';$('pin').value='';$('pin').focus();}
+function showForm(){show('formView');if(DEMO)msg('Демо-режим: Google Таблица ещё не подключена, поэтому инвойсы не сохраняются и не уходят на почту.','info');}
+function showDone(no,d,res){
+  show('doneView');$('doneNo').textContent=no;
+  var info=res.demo?'Демо: ничего не отправлено.':'Сохранено в Google Таблице, PDF отправлен на почту мастерской'+(d.emailClient?' и клиенту ('+d.c_email+')':'')+'.';
+  $('doneInfo').textContent=info;
+}
+function printLast(){if(!last)return;$('print').innerHTML=last.pages.join('');window.print();}
+
+/* ---------- paste from Worldpac speedDIAL (or any parts table) ---------- */
+var IMP_FIELDS=[['desc','Название'],['pn','№ детали'],['brand','Бренд'],['qty','Кол.'],['price','Цена (list)']];
+var imp=null;
+function impCells(line){return line.indexOf('\t')>=0?line.split('\t'):line.split(/\s{2,}/);}
+function isMoney(v){return /^\(?-?\$?\s*\d{1,3}(,?\d{3})*(\.\d{1,2})?\)?$/.test(String(v).trim())&&/\d/.test(v);}
+function impParse(text){
+  var rows=text.split(/\r?\n/).map(function(l){return impCells(l).map(function(c){return c.trim();});})
+    .filter(function(r){return r.some(function(c){return c;});});
+  if(!rows.length)return null;
+  var n=Math.max.apply(null,rows.map(function(r){return r.length;}));
+  rows.forEach(function(r){while(r.length<n)r.push('');});
+  var RX={desc:/desc|name|наимен|назв/i,pn:/^product|part\s*(#|no|num)|^part$|item\s*#|sku|номер|артикул/i,brand:/^brand|^mfg|manuf|бренд|произв/i,
+    qty:/qty|quant|кол/i,price:/^list/i};
+  var head=null,hi=-1;
+  for(var k=0;k<Math.min(rows.length,5);k++){var hits=rows[k].filter(function(c){return /desc|part|qty|quant|list|price|brand|cost/i.test(c);}).length;if(hits>=2){head=rows[k];hi=k;break;}}
+  var data=rows.slice(hi+1),map={};
+  if(head){
+    Object.keys(RX).forEach(function(f){for(var c=0;c<n;c++){if(RX[f].test(head[c])&&!Object.values(map).includes(c)){map[f]=c;break;}}});
+    if(map.price==null){for(var c=n-1;c>=0;c--){if(/price|retail|msrp/i.test(head[c])&&!/cost|your|net|ext|total/i.test(head[c])){map.price=c;break;}}}
+  }
+  // Fill gaps by looking at the values.
+  var used=function(c){return Object.values(map).includes(c);};
+  var col=function(c){return data.map(function(r){return r[c];}).filter(function(v){return v;});};
+  if(map.price==null){var best=-1,bv=-1;for(var c=0;c<n;c++){var v=col(c);if(v.length&&v.every(isMoney)&&!used(c)){var avg=v.reduce(function(a,x){return a+num(x);},0)/v.length;if(avg>bv&&v.some(function(x){return /[.$]/.test(x);})){bv=avg;best=c;}}}if(best>=0)map.price=best;}
+  if(map.qty==null){for(var c=0;c<n;c++){var v=col(c);if(v.length&&!used(c)&&v.every(function(x){return /^\d{1,3}$/.test(x);})){map.qty=c;break;}}}
+  // Part number: first column of code-like values (speedDIAL "Product", e.g. "906 421 03 00" or "E458KP D368").
+  if(map.pn==null){for(var c=0;c<n;c++){var v=col(c);if(v.length&&!used(c)&&v.every(function(x){return /^[A-Z0-9][A-Z0-9 .\-\/]{2,}$/i.test(x)&&/\d/.test(x)&&!/^(19|20)\d\d\s+[A-Z]/i.test(x);})){map.pn=c;break;}}}
+  // Description: the most wordy column that is not the vehicle ("2025 Mercedes-Benz") or the warehouse ("CO Centennial").
+  if(map.desc==null){var bl=0,bc=-1;for(var c=0;c<n;c++){if(used(c))continue;var v=col(c);
+    if(!v.length||v.some(function(x){return /^(19|20)\d\d\b|^CO\s/.test(x);}))continue;
+    var l=v.reduce(function(a,x){return a+(x.match(/[A-Za-zА-Яа-я]/g)||[]).length;},0);if(l>bl){bl=l;bc=c;}}if(bc>=0)map.desc=bc;}
+  return {head:head,data:data,n:n,map:map};
+}
+function impItems(){
+  if(!imp)return [];var m=imp.map;var g=function(r,f){return m[f]!=null&&m[f]!==''?(r[m[f]]||''):'';};
+  return imp.data.map(function(r){
+    var desc=g(r,'desc'),brand=g(r,'brand');
+    if(brand&&desc.toLowerCase().indexOf(brand.toLowerCase())<0)desc=brand+' '+desc;
+    var q=num(g(r,'qty'))||1;
+    return {desc:desc.trim(),pn:g(r,'pn'),qty:String(q),price:num(g(r,'price'))?num(g(r,'price')).toFixed(2):''};
+  }).filter(function(i){return i.desc&&num(i.price)>0;});
+}
+function impRows(items){
+  return '<tr><th>Название</th><th>№ детали</th><th class="r">Кол.</th><th class="r">Цена</th></tr>'+(items.length?items.map(function(i){return '<tr><td>'+esc(i.desc)+'</td><td>'+esc(i.pn)+'</td><td class="r">'+esc(i.qty)+'</td><td class="r">'+money(num(i.price))+'</td></tr>';}).join(''):
+    '<tr><td colspan="4" class="hint">Не нашёл строк с названием и ценой. Проверьте, какие колонки выбраны выше.</td></tr>');
+}
+function impPreview(){
+  var items=impItems();$('impTable').innerHTML=impRows(items);
+  $('impAdd').disabled=!items.length;$('impAdd').textContent=items.length?'Добавить запчасти: '+items.length:'Добавить запчасти';
+}
+function impRender(){
+  var out=$('impOut');imp=impParse($('impText').value);
+  if(!imp){out.innerHTML='';$('impAdd').disabled=true;return;}
+  var opts=function(sel){var h='<option value="">—</option>';for(var c=0;c<imp.n;c++){var name=imp.head&&imp.head[c]?imp.head[c]:('Колонка '+(c+1)+(imp.data[0]&&imp.data[0][c]?': '+imp.data[0][c]:''));h+='<option value="'+c+'"'+(String(sel)===String(c)?' selected':'')+'>'+esc(name.slice(0,40))+'</option>';}return h;};
+  out.innerHTML='<div class="map">'+IMP_FIELDS.map(function(f){return '<label>'+f[1]+'<select data-f="'+f[0]+'">'+opts(imp.map[f[0]])+'</select></label>';}).join('')+'</div><table id="impTable"></table>';
+  out.querySelectorAll('select[data-f]').forEach(function(s){s.onchange=function(){imp.map[s.getAttribute('data-f')]=s.value===''?null:Number(s.value);impPreview();};});
+  impPreview();
+}
+function impAdd(){
+  var items=impItems();if(!items.length)return;
+  // Drop empty starter rows so the imported parts are not mixed with blanks.
+  document.querySelectorAll('.item').forEach(function(r){if(!r.querySelector('.it-desc').value.trim()&&!r.querySelector('.it-price').value.trim()&&!r.querySelector('.it-labor').value.trim())r.remove();});
+  items.forEach(function(i){addItem(i);});
+  $('impText').value='';$('impOut').innerHTML='';$('imp').hidden=true;imp=null;update();
+  msg('Добавлено запчастей: '+items.length+'. Проверьте цены и галочку «Новая OEM».','info');
+}
+
+/* ---------- init ---------- */
+$('impBtn').onclick=function(){$('imp').hidden=false;$('impText').focus();};
+$('impClose').onclick=function(){$('imp').hidden=true;};
+$('impText').addEventListener('input',impRender);
+$('impAdd').onclick=impAdd;
+$('addLine').onclick=function(){var r=addItem();r.querySelector('.it-desc').focus();update();};
+$('formView').addEventListener('input',function(e){if(e.target.classList)e.target.classList.remove('bad');update();});
+$('formView').addEventListener('change',function(e){if(e.target.name==='pay')$('paySeg').style.outline='';update();});
+$('saveBtn').onclick=save;
+$('printBtn').onclick=printLast;
+$('againBtn').onclick=function(){resetForm();update();showForm();};
+$('newBtn').onclick=function(){if(confirm('Очистить форму и начать новый инвойс?')){resetForm();update();}};
+$('pinBtn').onclick=function(){
+  var p=$('pin').value.trim();if(!p)return;LS.set('fa_inv_pin',p);$('pinMsg').textContent='Проверяю…';
+  call({action:'ping'}).then(function(r){if(r&&r.ok)showForm();else{LS.del('fa_inv_pin');$('pinMsg').textContent='PIN не подходит.';}})
+    .catch(function(){$('pinMsg').textContent='Нет связи. Проверьте интернет.';LS.del('fa_inv_pin');});
+};
+$('pin').addEventListener('keydown',function(e){if(e.key==='Enter')$('pinBtn').click();});
+
+loadDraft();update();
+try{last=JSON.parse(LS.get('fa_inv_last')||'null');}catch(e){}
+if(DEMO||LS.get('fa_inv_pin'))showForm();else showLock();
+</script>
+</body>
+</html>
