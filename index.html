@@ -610,12 +610,16 @@ a.make:hover{border-color:var(--blue);color:var(--blue)}
     var d={};new FormData(bk).forEach(function(v,k){d[k]=String(v).trim()});
     if(d._honey)return;
     if(!d.name||!d.phone){say(ru?'Укажите имя и телефон, чтобы мы могли ответить.':'Please add your name and phone so we can reply.',true);return}
-    d._subject='Website request: '+(d.car||'car')+' / '+d.name;
+    // Test mode: the name "test" never reaches the shop's inbox. It goes to TEST_EMAIL in _legal.py,
+    // or, when that is empty, nothing is sent and the page only confirms that the form works.
+    var test=d.name.toLowerCase()==='test', to=test?'artmaryperry@gmail.com':'foreignauto5280@gmail.com';
+    if(test&&!to){bk.reset();say(ru?'Тестовый режим: форма работает, заявка никуда не отправлена.':'Test mode: the form works. Nothing was sent.');return}
+    d._subject=(test?'[TEST] ':'')+'Website request: '+(d.car||'car')+' / '+d.name;
     d._template='table';d._captcha='false';d.language=ru?'Russian':'English';
     btn.disabled=true;say(ru?'Отправляем…':'Sending…');
-    fetch('https://formsubmit.co/ajax/foreignauto5280@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
+    fetch('https://formsubmit.co/ajax/'+to,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
       .then(function(r){return r.json()})
-      .then(function(j){if(String(j.success)!=='true')throw 0;bk.reset();say(ru?'Спасибо! Заявка отправлена, мы перезвоним или напишем вам.':'Thanks! We got your request and will call or text you back.')})
+      .then(function(j){if(String(j.success)!=='true')throw 0;bk.reset();say(test?(ru?'Тестовый режим: заявка отправлена на тестовый адрес.':'Test mode: sent to the test address.'):(ru?'Спасибо! Заявка отправлена, мы перезвоним или напишем вам.':'Thanks! We got your request and will call or text you back.'))})
       .catch(function(){say(ru?'Не получилось отправить. Позвоните или напишите нам: (720) 937-3445.':'Something went wrong. Please call or text us at (720) 937-3445.',true)})
       .then(function(){btn.disabled=false});
   });

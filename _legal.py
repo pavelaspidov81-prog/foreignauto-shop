@@ -16,6 +16,10 @@ TEL = 'tel:+17209373445'
 # Change it only here, then run python3 _build.py. A new address must be confirmed once:
 # FormSubmit emails an activation link after the first request sent to it.
 EMAIL = 'foreignauto5280@gmail.com'
+# Booking form test mode: a request with the name "test" goes here instead of EMAIL.
+# Empty = test requests are not sent anywhere; the page just confirms the form works.
+# A new address must be confirmed once via FormSubmit's activation email.
+TEST_EMAIL = 'artmaryperry@gmail.com'
 
 
 def _contact(lang):
