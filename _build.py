@@ -19,7 +19,7 @@ import _legal
 
 SITE = 'https://foreignauto.shop/'
 # Google Analytics 4 measurement ID (looks like G-XXXXXXXXXX). Empty means no analytics on the site.
-GA_ID = ''
+GA_ID = 'G-JDF7G5B51K'
 
 # GA4 never loads straight from the page. consent.js loads it only after the visitor clicks
 # Accept in the cookie notice, and never when the browser sends Global Privacy Control.
