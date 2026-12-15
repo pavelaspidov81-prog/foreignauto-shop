@@ -75,7 +75,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 [hidden]{display:none!important}
 #print{display:none}
 @media print{
-  @page{size:letter;margin:12mm}
+  @page{size:letter;margin:10mm 12mm}
   html,body{background:#fff}
   .app,.bar{display:none!important}
   #print{display:block}
@@ -92,16 +92,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .inv .ttl{font-size:22px;font-weight:bold;letter-spacing:1px;text-align:right}
 .inv .meta{text-align:right;font-size:12px;margin-top:4px}
 .inv .copy{display:inline-block;margin-top:6px;border:1px solid #1E2833;padding:2px 8px;font-size:10px;font-weight:bold;letter-spacing:1px;text-transform:uppercase}
-.inv .rule{border-top:2px solid #1E2833;margin:12px 0}
+.inv .rule{border-top:2px solid #1E2833;margin:10px 0}
 .inv .lbl{font-size:9px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#5F6B78;margin-bottom:3px}
 .inv .box td{padding-right:14px}
-.inv .kv td{padding:1px 8px 1px 0;font-size:11.5px}
+.inv .kv td{padding:0 8px 0 0;font-size:11px}
 .inv .kv td.k{color:#5F6B78;white-space:nowrap;width:1%}
 .inv .sums .st td{border-top:1px solid #DFE5EC;font-weight:bold}
 .inv .lines{margin-top:14px}
 .inv .lines th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#5F6B78;text-align:left;border-bottom:1px solid #1E2833;padding:5px 6px}
 .inv .lines td{border-bottom:1px solid #DFE5EC;padding:6px}
-.inv .lines th,.inv .lines td{padding:5px 5px}
+.inv .lines th,.inv .lines td{padding:4px 5px}
 .inv .lines td.pnc{white-space:nowrap;font-size:11px}
 .inv .lines .oemt{font-size:10px;color:#5F6B78}
 .inv .terms{font-size:10.5px;margin-top:8px}
@@ -109,18 +109,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .inv .by{margin-top:10px;font-size:11px}
 .inv .r{text-align:right}
 .inv .sums{width:330px;margin-left:auto;margin-top:10px}
-.inv .sums td{padding:3px 6px}
+.inv .sums td{padding:2px 6px}
 .inv .sums .g td{font-weight:bold;font-size:15px;border-top:2px solid #1E2833;padding-top:6px}
 .inv .paid{margin-top:8px;text-align:right;font-weight:bold}
 .inv .notes{margin-top:10px}
-.inv .war{break-inside:avoid;page-break-inside:avoid;margin-top:16px;border:2px solid #1E2833;padding:10px 12px}
+.inv .war{break-inside:avoid;page-break-inside:avoid;margin-top:10px;border:2px solid #1E2833;padding:10px 12px}
 .inv .war h3{margin:0 0 6px;font-size:13px;letter-spacing:1px;text-transform:uppercase}
-.inv .war p{margin:0 0 6px;font-size:10.5px}
-.inv .war ul{margin:0 0 6px 16px;padding:0;font-size:10.5px}
-.inv .sig{margin-top:26px}
+.inv .war p{margin:0 0 4px;font-size:9.5px}
+.inv .war ul{margin:0 0 2px 14px;padding:0;font-size:9.5px;columns:2;column-gap:18px}
+.inv .sig{margin-top:16px}
 .inv .sig td{width:50%;padding-right:24px}
 .inv .sig .ln{border-top:1px solid #1E2833;padding-top:3px;font-size:10px;color:#5F6B78}
-.inv .foot{margin-top:16px;font-size:10px;color:#5F6B78;text-align:center}
+.inv .foot{margin-top:8px;font-size:10px;color:#5F6B78;text-align:center}
 </style>
 </head>
 <body>
@@ -283,14 +283,14 @@ var T = {
     sParts:'Parts', sLabor:'Labor', sSupply:function(p){return 'Shop supply fee ('+p+'% of labor)';}, sDisc:'Discount', sSub:'Subtotal', sTax:'Sales tax', sFee:function(p){return 'Credit card surcharge ('+p+'%)';}, total:'Total',
     paid:'PAID', cash:'Cash', card:'Card', cash_card:'Cash + card', zelle:'Zelle', check:'Check', notes:'Notes',
     by:function(n){return 'All repairs were completed by '+n+'.';},
-    wTitle:'Parts warranty',
-    wText:function(until,miles){return '<p>We warrant all parts sold on this invoice to be free from defects in material or workmanship for <b>1 year (through '+until+') or '+WARRANTY_MILES.toLocaleString('en-US')+' miles'+(miles?' (up to '+miles+' miles on the odometer)':'')+', whichever occurs first</b>.</p>'+
+    wTitle:'Parts and labor warranty',
+    wText:function(until,miles){return '<p>We warrant the parts we sold and the labor we performed on this invoice against defects in material or workmanship for <b>1 year (through '+until+') or '+WARRANTY_MILES.toLocaleString('en-US')+' miles'+(miles?' (up to '+miles+' miles on the odometer)':'')+', whichever occurs first</b>. If a covered part or repair fails, bring the vehicle back to us and we will fix it at no charge for the covered parts and labor.</p>'+
       '<p>To make a claim, call or text '+SHOP.phone+' and show this invoice or give its number.</p>'+
       '<p>The warranty does not cover:</p><ul>'+
       '<li>oil, filters or other items supplied by the customer;</li>'+
       '<li>damage from accidents, misuse, overheating, neglect, lack of maintenance, racing or commercial use;</li>'+
-      '<li>parts that someone else has removed, repaired or reinstalled;</li>'+
-      '<li>normal wear, and parts or systems not replaced on this invoice;</li>'+
+      '<li>covered parts or work that someone else has removed, repaired or changed;</li>'+
+      '<li>normal wear, and parts or systems not repaired on this invoice;</li>'+
       '<li>towing, rental cars, lost time and other incidental costs.</li></ul>';},
     sigCust:'Customer signature', sigShop:'Foreign Auto 5280',
     thanks:'Thank you for your business!'
@@ -299,19 +299,19 @@ var T = {
     invoice:'ИНВОЙС', no:'№', date:'Дата', copyC:'Экземпляр клиента', copyS:'Экземпляр мастерской',
     billTo:'Клиент', customer:'Клиент', phone:'Телефон', addr:'Адрес', vehicle:'Автомобиль', vin:'VIN', plate:'Номер', miles:'Пробег', mi:'миль', dateIn:'Дата приёма машины',
     due:'Оплатить до', terms:'Способы оплаты', termsText:'наличные, чек, Zelle или кредитная карта',
-    feeNote:function(p){return 'При оплате кредитной картой добавляется '+p+'%; это не больше комиссии, которую мы платим за обработку карты. Наличные, чек, Zelle и дебетовая карта без надбавки.';},
+    feeNote:function(p){return 'Кредитная карта: +'+p+'%, не больше нашей комиссии за обработку. Наличные, чек, Zelle и дебетовая карта без надбавки.';},
     pn:'№ детали', desc:'Описание', qty:'Кол.', pprice:'Цена детали', hours:'Часы', lprice:'Работа', amount:'Сумма', oem:'(новая OEM)',
     sParts:'Запчасти', sLabor:'Работа', sSupply:function(p){return 'Расходные материалы ('+p+'% от работы)';}, sDisc:'Скидка', sSub:'Промежуточный итог', sTax:'Налог с продаж', sFee:function(p){return 'Надбавка за кредитную карту ('+p+'%)';}, total:'Итого',
     paid:'ОПЛАЧЕНО', cash:'Наличные', card:'Карта', cash_card:'Наличные + карта', zelle:'Zelle', check:'Чек', notes:'Примечание',
     by:function(n){return 'Все работы выполнил '+n+'.';},
-    wTitle:'Гарантия на запчасти',
-    wText:function(until,miles){return '<p>Мы гарантируем отсутствие дефектов материала и изготовления у всех запчастей из этого инвойса в течение <b>1 года (до '+until+' включительно) или '+WARRANTY_MILES.toLocaleString('ru-RU')+' миль'+(miles?' (до '+miles+' миль на одометре)':'')+', в зависимости от того, что наступит раньше</b>.</p>'+
+    wTitle:'Гарантия на запчасти и работу',
+    wText:function(until,miles){return '<p>Мы даём гарантию на запчасти, которые поставили, и на работу, указанные в этом инвойсе, от дефектов материала и качества работы в течение <b>1 года (до '+until+' включительно) или '+WARRANTY_MILES.toLocaleString('ru-RU')+' миль'+(miles?' (до '+miles+' миль на одометре)':'')+', в зависимости от того, что наступит раньше</b>. Если запчасть или ремонт по гарантии выйдет из строя, привезите машину к нам, и мы бесплатно исправим это (запчасти и работа по гарантии).</p>'+
       '<p>Для обращения по гарантии позвоните или напишите на '+SHOP.phone+' и покажите этот инвойс или назовите его номер.</p>'+
       '<p>Гарантия не распространяется на:</p><ul>'+
       '<li>масло, фильтры и другое, что привёз клиент;</li>'+
       '<li>повреждения после аварии, неправильной эксплуатации, перегрева, отсутствия обслуживания, гонок или коммерческого использования;</li>'+
-      '<li>запчасти, которые снимал, чинил или переустанавливал кто-то другой;</li>'+
-      '<li>естественный износ, а также детали и системы, которые не менялись по этому инвойсу;</li>'+
+      '<li>гарантийные запчасти или работу, которые потом снимал, чинил или менял кто-то другой;</li>'+
+      '<li>естественный износ, а также детали и системы, которые не ремонтировались по этому инвойсу;</li>'+
       '<li>эвакуатор, аренду машины, потерю времени и другие сопутствующие расходы.</li></ul>';},
     sigCust:'Подпись клиента', sigShop:'Foreign Auto 5280',
     thanks:'Спасибо, что выбрали нас!'
