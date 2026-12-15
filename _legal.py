@@ -12,10 +12,11 @@ BIZ = 'Foreign Auto 5280 LLC'
 ADDR = '3720 S Ouray Way, Aurora, CO 80013'
 PHONE = '(720) 937-3445'
 TEL = 'tel:+17209373445'
-# The shop's email: shown in both policies AND where booking form requests are sent.
-# Change it only here, then run python3 _build.py. A new address must be confirmed once:
-# FormSubmit emails an activation link after the first request sent to it.
+# The shop's email, shown in both policies.
+# Booking form requests go to the email that the Web3Forms access key below was created for.
+# To send requests to a new address, create a new key for it on web3forms.com and replace FORM_KEY.
 EMAIL = 'foreignauto5280@gmail.com'
+FORM_KEY = ''
 
 
 def _contact(lang):
@@ -80,7 +81,7 @@ click them, and their own privacy policies apply there.</p>
 <p>Only with service providers that help us run the shop and the site (for example hosting, email and the business accounts where we
 keep invoices), with parts suppliers when an order needs your vehicle details, and when the law requires it. They may use the
 information only to provide their service to us.</p>
-<p>When you press “Send request”, the booking form sends what you typed to FormSubmit (formsubmit.co), a service that forwards it
+<p>When you press “Send request”, the booking form sends what you typed to Web3Forms (web3forms.com), a service that forwards it
 to our email. Nothing is sent until you press the button.</p>
 
 <h2>How long we keep it</h2>
@@ -167,7 +168,7 @@ listed here and in the Cookie Policy before it is turned on.</p>
 <p>Только поставщикам услуг, которые помогают вести сервис и сайт (например, хостинг, почта и учётные записи, где хранятся счета),
 поставщикам запчастей, когда для заказа нужны данные машины, и в случаях, которые требует закон. Они вправе использовать данные
 только для оказания своих услуг нам.</p>
-<p>Когда вы нажимаете «Отправить заявку», форма передаёт введённые данные сервису FormSubmit (formsubmit.co), который пересылает их
+<p>Когда вы нажимаете «Отправить заявку», форма передаёт введённые данные сервису Web3Forms (web3forms.com), который пересылает их
 нам на почту. Пока вы не нажали кнопку, ничего не отправляется.</p>
 
 <h2>Сколько мы храним данные</h2>
