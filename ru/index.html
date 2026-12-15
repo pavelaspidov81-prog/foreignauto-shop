@@ -566,7 +566,8 @@ a.make:hover{border-color:var(--blue);color:var(--blue)}
         <label for="f-what"><span><span>Что случилось?</span></span><textarea id="f-what" name="what"></textarea></label>
         <button class="btn btn-main" type="submit"><span>Отправить заявку</span></button>
         <p class="form-note"><span>Эти данные нужны только для ответа по вашей машине. Подробнее в <a href="privacy.html">Политике конфиденциальности</a>.</span></p>
-        <p class="form-msg" id="f-msg" hidden><span>Это предпросмотр: заявки начнут приходить, когда сайт заработает.</span></p>
+        <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <p class="form-msg" id="f-msg" role="status" hidden></p>
       </form>
     </div>
   </section>
@@ -595,7 +596,24 @@ a.make:hover{border-color:var(--blue);color:var(--blue)}
   mb.onclick=function(){menu(mn.hidden)};
   mn.addEventListener('click',function(e){if(e.target.closest('a'))menu(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden){menu(false);mb.focus()}});
-  var bk=document.getElementById('book');if(bk)bk.addEventListener('submit',function(e){e.preventDefault();document.getElementById('f-msg').hidden=false});
+  // Booking requests go by email to the shop through FormSubmit (formsubmit.co).
+  var bk=document.getElementById('book');
+  if(bk)bk.addEventListener('submit',function(e){
+    e.preventDefault();
+    var ru=document.documentElement.lang==='ru', msg=document.getElementById('f-msg'), btn=bk.querySelector('button[type=submit]');
+    function say(t,bad){msg.textContent=t;msg.hidden=false;msg.style.color=bad?'#B3261E':''}
+    var d={};new FormData(bk).forEach(function(v,k){d[k]=String(v).trim()});
+    if(d._honey)return;
+    if(!d.name||!d.phone){say(ru?'Укажите имя и телефон, чтобы мы могли ответить.':'Please add your name and phone so we can reply.',true);return}
+    d._subject='Website request: '+(d.car||'car')+' / '+d.name;
+    d._template='table';d._captcha='false';d.language=ru?'Russian':'English';
+    btn.disabled=true;say(ru?'Отправляем…':'Sending…');
+    fetch('https://formsubmit.co/ajax/foreignauto5280@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json()})
+      .then(function(j){if(String(j.success)!=='true')throw 0;bk.reset();say(ru?'Спасибо! Заявка отправлена, мы перезвоним или напишем вам.':'Thanks! We got your request and will call or text you back.')})
+      .catch(function(){say(ru?'Не получилось отправить. Позвоните или напишите нам: (720) 937-3445.':'Something went wrong. Please call or text us at (720) 937-3445.',true)})
+      .then(function(){btn.disabled=false});
+  });
 })();
 </script>
 

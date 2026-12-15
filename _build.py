@@ -149,6 +149,8 @@ def build(page, lang, src=None):
         # pages live one folder down
         s = s.replace('src="img/', 'src="../img/').replace('url(img/', 'url(../img/')
         s = s.replace('href="fonts/', 'href="../fonts/').replace('src="consent.js"', 'src="../consent.js"')
+    # booking form and policies share one address: EMAIL in _legal.py
+    s = s.replace('__FORM_EMAIL__', _legal.EMAIL)
     if GA_ID:
         s = s.replace('</head>', CONSENT_CFG.format(id=GA_ID) + '</head>', 1)
     out = os.path.join(HERE, ('ru/' if lang == 'ru' else '') + page + '.html')
