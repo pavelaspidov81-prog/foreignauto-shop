@@ -209,7 +209,7 @@ def brand_source(b):
       <div class="sec-head" style="margin:0">
         <p class="eyebrow">{span('Models', 'Модели')}</p>
         <h2>{span(name + ' models <em>we work on</em>', 'Модели ' + name_ru + ', <em>которые мы чиним</em>')}</h2>
-        <p>{span('Every repair starts with photos and a written estimate sent to your phone. Work begins only after your OK, and parts and labor carry a 12-month warranty.', 'Любой ремонт начинается с фото и письменной сметы на ваш телефон. К работе приступаем только после вашего согласия, а на запчасти и работу даём гарантию 12 месяцев.')}</p>
+        <p>{span('Every repair starts with photos and a written estimate sent to your phone. Work begins only after your OK, and parts and labor carry a warranty of 12 months or 12,000 miles, whichever comes first.', 'Любой ремонт начинается с фото и письменной сметы на ваш телефон. К работе приступаем только после вашего согласия, а на запчасти и работу даём гарантию 12 месяцев или 12&nbsp;000 миль, смотря что наступит раньше.')}</p>
       </div>
       <ul class="mk-list">{models}</ul>
     </div>
@@ -286,7 +286,7 @@ def service_source(v):
       <div class="sec-head" style="margin:0">
         <p class="eyebrow">{span('When to come in', 'Когда пора к нам')}</p>
         <h2>{span('Signs your car <em>needs a look</em>', 'Признаки, что машину <em>пора показать</em>')}</h2>
-        <p>{span('Every repair starts with photos and a written estimate sent to your phone. Work begins only after your OK, and parts and labor carry a 12-month warranty. Diagnostics are free.', 'Любой ремонт начинается с фото и письменной сметы на ваш телефон. К работе приступаем только после вашего согласия, а на запчасти и работу даём гарантию 12 месяцев. Диагностика бесплатная.')}</p>
+        <p>{span('Every repair starts with photos and a written estimate sent to your phone. Work begins only after your OK, and parts and labor carry a warranty of 12 months or 12,000 miles, whichever comes first. Diagnostics are free.', 'Любой ремонт начинается с фото и письменной сметы на ваш телефон. К работе приступаем только после вашего согласия, а на запчасти и работу даём гарантию 12 месяцев или 12&nbsp;000 миль, смотря что наступит раньше. Диагностика бесплатная.')}</p>
       </div>
       <ul class="mk-list">{signs}</ul>
     </div>
