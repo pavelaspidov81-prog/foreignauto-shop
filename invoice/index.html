@@ -29,8 +29,18 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .items{display:flex;flex-direction:column;gap:10px}
 .item{display:grid;grid-template-columns:120px minmax(0,1fr) 70px 110px 40px;gap:8px;align-items:end;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .item input,.item select{margin-top:0}
-.item .oem{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink,#1E2833);margin:0}
+.item .pmeta{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.item .pmeta .pn{flex:1;min-width:180px}
+.item .oem{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:0}
 .item .oem input{width:20px;height:20px;min-height:0;margin:0}
+.imp{margin-top:12px;border:1px dashed var(--blue);border-radius:12px;padding:12px;background:#F7FAFD}
+.imp textarea{min-height:110px;font-size:13px;white-space:pre;overflow:auto}
+.imp .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.imp .map select{min-height:38px;padding:6px 8px}
+.imp table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.imp th,.imp td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
+.imp td.r,.imp th.r{text-align:right}
+.imp .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .item .x{min-height:44px;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer}
 @media(max-width:640px){.item{grid-template-columns:1fr 1fr 40px}.item .d{grid-column:1/-1;order:-1}.item .t{grid-column:1/-1}}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -87,6 +97,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .inv .lines{margin-top:14px}
 .inv .lines th{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:#5F6B78;text-align:left;border-bottom:1px solid #1E2833;padding:5px 6px}
 .inv .lines td{border-bottom:1px solid #DFE5EC;padding:6px}
+.inv .lines .pn{font-size:10px;color:#5F6B78}
 .inv .r{text-align:right}
 .inv .sums{width:260px;margin-left:auto;margin-top:10px}
 .inv .sums td{padding:3px 6px}
@@ -154,6 +165,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
       <button class="btn" type="button" data-add="part">+ Запчасть</button>
       <button class="btn" type="button" data-add="supply">+ Shop supply</button>
       <button class="btn" type="button" data-add="other">+ Другое</button>
+      <button class="btn" type="button" id="impBtn">Вставить из Worldpac</button>
+    </div>
+    <div class="imp" id="imp" hidden>
+      <div class="hint">В speedDIAL выделите строки заказа или корзины (лучше вместе с заголовками), скопируйте и вставьте сюда. Цена берётся из колонки list price; после добавления её можно поправить в строке.</div>
+      <textarea id="impText" placeholder="Вставьте сюда скопированные строки"></textarea>
+      <div id="impOut"></div>
+      <div class="btns">
+        <button class="btn primary" type="button" id="impAdd" disabled>Добавить запчасти</button>
+        <button class="btn" type="button" id="impClose">Закрыть</button>
+      </div>
     </div>
     <div class="totals" style="margin-top:16px">
       <div><span>Работа</span><span id="t_labor">$0.00</span></div>
@@ -236,7 +257,7 @@ var T = {
     invoice:'INVOICE', no:'No.', date:'Date', copyC:'Customer copy', copyS:'Shop copy',
     customer:'Customer', vehicle:'Vehicle', vin:'VIN', miles:'Mileage', plate:'Plate', tech:'Technician',
     type:'Type', desc:'Description', qty:'Qty', price:'Price', amount:'Amount',
-    labor:'Labor', part:'Part', supply:'Shop supply', other:'Other', oem:'(new OEM)',
+    labor:'Labor', part:'Part', supply:'Shop supply', other:'Other', oem:'(new OEM)', pn:'Part #',
     sLabor:'Labor', sParts:'Parts', sSupply:'Shop supplies', sOther:'Other', sTax:'Sales tax', total:'Total',
     paid:'PAID', cash:'Cash', card:'Card', cash_card:'Cash + card', notes:'Notes',
     wTitle:'12-month warranty',
@@ -256,7 +277,7 @@ var T = {
     invoice:'ИНВОЙС', no:'№', date:'Дата', copyC:'Экземпляр клиента', copyS:'Экземпляр мастерской',
     customer:'Клиент', vehicle:'Автомобиль', vin:'VIN', miles:'Пробег', plate:'Номер', tech:'Мастер',
     type:'Тип', desc:'Описание', qty:'Кол.', price:'Цена', amount:'Сумма',
-    labor:'Работа', part:'Запчасть', supply:'Расходники', other:'Другое', oem:'(новая OEM)',
+    labor:'Работа', part:'Запчасть', supply:'Расходники', other:'Другое', oem:'(новая OEM)', pn:'№ детали',
     sLabor:'Работа', sParts:'Запчасти', sSupply:'Расходные материалы', sOther:'Другое', sTax:'Налог с продаж', total:'Итого',
     paid:'ОПЛАЧЕНО', cash:'Наличные', card:'Карта', cash_card:'Наличные + карта', notes:'Примечание',
     wTitle:'Гарантия 12 месяцев',
@@ -301,14 +322,16 @@ function addItem(type,data){
     '<label>Кол.<input class="it-qty" inputmode="decimal" value="1"></label>'+
     '<label>Цена, $<input class="it-price" inputmode="decimal"></label>'+
     '<button class="x" type="button" aria-label="Удалить строку">&times;</button>'+
-    '<label class="oem"><input type="checkbox" class="it-oem"> Новая OEM</label>';
+    '<div class="pmeta"><label class="pn">№ детали<input class="it-pn" autocomplete="off"></label>'+
+    '<label class="oem"><input type="checkbox" class="it-oem"> Новая OEM</label></div>';
   row.querySelector('.it-type').value=data.type||type||'labor';
   row.querySelector('.it-desc').value=data.desc||'';
   if(data.qty!=null)row.querySelector('.it-qty').value=data.qty;
   if(data.price!=null)row.querySelector('.it-price').value=data.price;
   var oem=row.querySelector('.it-oem'),sel=row.querySelector('.it-type');
   oem.checked=data.oem!=null?!!data.oem:true;
-  var syncOem=function(){oem.parentNode.hidden=sel.value!=='part';};
+  row.querySelector('.it-pn').value=data.pn||'';
+  var syncOem=function(){row.querySelector('.pmeta').hidden=sel.value!=='part';};
   sel.addEventListener('change',syncOem);syncOem();
   row.querySelector('.x').onclick=function(){row.remove();update();};
   $('items').appendChild(row);
@@ -318,7 +341,8 @@ function readItems(){
   return Array.prototype.map.call(document.querySelectorAll('.item'),function(r){
     return {type:r.querySelector('.it-type').value,desc:r.querySelector('.it-desc').value.trim(),
       qty:r.querySelector('.it-qty').value.trim(),price:r.querySelector('.it-price').value.trim(),
-      oem:r.querySelector('.it-type').value==='part'&&r.querySelector('.it-oem').checked};
+      oem:r.querySelector('.it-type').value==='part'&&r.querySelector('.it-oem').checked,
+      pn:r.querySelector('.it-type').value==='part'?r.querySelector('.it-pn').value.trim():''};
   }).filter(function(i){return i.desc||i.price;});
 }
 
@@ -380,7 +404,7 @@ function resetForm(){
 function docHTML(d,no,copy,logo){
   var t=T[d.lang]||T.en;
   var rows=d.items.map(function(i){
-    return '<tr><td>'+esc(t[i.type])+'</td><td>'+esc(i.desc)+(i.type==='part'&&i.oem?' '+t.oem:'')+'</td><td class="r">'+esc(i.qty||'1')+'</td><td class="r">'+money(num(i.price))+'</td><td class="r">'+money(i.amount)+'</td></tr>';
+    return '<tr><td>'+esc(t[i.type])+'</td><td>'+esc(i.desc)+(i.type==='part'&&i.oem?' '+t.oem:'')+(i.pn?'<div class="pn">'+t.pn+' '+esc(i.pn)+'</div>':'')+'</td><td class="r">'+esc(i.qty||'1')+'</td><td class="r">'+money(num(i.price))+'</td><td class="r">'+money(i.amount)+'</td></tr>';
   }).join('');
   var car=[esc(d.v_car)];
   if(d.v_vin)car.push(t.vin+': '+esc(d.v_vin));
@@ -493,7 +517,74 @@ function showDone(no,d,res){
 }
 function printLast(){if(!last)return;$('print').innerHTML=last.pages.join('');window.print();}
 
+/* ---------- paste from Worldpac speedDIAL (or any parts table) ---------- */
+var IMP_FIELDS=[['desc','Название'],['pn','№ детали'],['brand','Бренд'],['qty','Кол.'],['price','Цена (list)']];
+var imp=null;
+function impCells(line){return line.indexOf('\t')>=0?line.split('\t'):line.split(/\s{2,}/);}
+function isMoney(v){return /^\(?-?\$?\s*\d{1,3}(,?\d{3})*(\.\d{1,2})?\)?$/.test(String(v).trim())&&/\d/.test(v);}
+function impParse(text){
+  var rows=text.split(/\r?\n/).map(function(l){return impCells(l).map(function(c){return c.trim();});})
+    .filter(function(r){return r.some(function(c){return c;});});
+  if(!rows.length)return null;
+  var n=Math.max.apply(null,rows.map(function(r){return r.length;}));
+  rows.forEach(function(r){while(r.length<n)r.push('');});
+  var RX={desc:/desc|name|наимен|назв/i,pn:/part\s*(#|no|num)|^part$|item\s*#|sku|номер|артикул/i,brand:/brand|mfr|manuf|бренд|произв/i,
+    qty:/^qty|quant|кол/i,price:/list/i};
+  var head=null,hi=-1;
+  for(var k=0;k<Math.min(rows.length,5);k++){var hits=rows[k].filter(function(c){return /desc|part|qty|quant|list|price|brand|cost/i.test(c);}).length;if(hits>=2){head=rows[k];hi=k;break;}}
+  var data=rows.slice(hi+1),map={};
+  if(head){
+    Object.keys(RX).forEach(function(f){for(var c=0;c<n;c++){if(RX[f].test(head[c])&&!Object.values(map).includes(c)){map[f]=c;break;}}});
+    if(map.price==null){for(var c=n-1;c>=0;c--){if(/price|retail|msrp/i.test(head[c])&&!/cost|your|net|ext|total/i.test(head[c])){map.price=c;break;}}}
+  }
+  // Fill gaps by looking at the values.
+  var used=function(c){return Object.values(map).includes(c);};
+  var col=function(c){return data.map(function(r){return r[c];}).filter(function(v){return v;});};
+  if(map.price==null){var best=-1,bv=-1;for(var c=0;c<n;c++){var v=col(c);if(v.length&&v.every(isMoney)&&!used(c)){var avg=v.reduce(function(a,x){return a+num(x);},0)/v.length;if(avg>bv&&v.some(function(x){return /[.$]/.test(x);})){bv=avg;best=c;}}}if(best>=0)map.price=best;}
+  if(map.qty==null){for(var c=0;c<n;c++){var v=col(c);if(v.length&&!used(c)&&v.every(function(x){return /^\d{1,3}$/.test(x);})){map.qty=c;break;}}}
+  if(map.desc==null){var bl=0,bc=-1;for(var c=0;c<n;c++){if(used(c))continue;var v=col(c);var l=v.reduce(function(a,x){return a+(/\s/.test(x)?x.length:0);},0);if(l>bl){bl=l;bc=c;}}if(bc>=0)map.desc=bc;}
+  if(map.pn==null){for(var c=0;c<n;c++){var v=col(c);if(v.length&&!used(c)&&v.every(function(x){return /^[A-Z0-9][A-Z0-9.\-\/]{2,}$/i.test(x)&&/\d/.test(x);})){map.pn=c;break;}}}
+  return {head:head,data:data,n:n,map:map};
+}
+function impItems(){
+  if(!imp)return [];var m=imp.map;var g=function(r,f){return m[f]!=null&&m[f]!==''?(r[m[f]]||''):'';};
+  return imp.data.map(function(r){
+    var desc=g(r,'desc'),brand=g(r,'brand');
+    if(brand&&desc.toLowerCase().indexOf(brand.toLowerCase())<0)desc=brand+' '+desc;
+    var q=num(g(r,'qty'))||1;
+    return {type:'part',desc:desc.trim(),pn:g(r,'pn'),qty:String(q),price:num(g(r,'price'))?num(g(r,'price')).toFixed(2):''};
+  }).filter(function(i){return i.desc&&num(i.price)>0;});
+}
+function impRows(items){
+  return '<tr><th>Название</th><th>№ детали</th><th class="r">Кол.</th><th class="r">Цена</th></tr>'+(items.length?items.map(function(i){return '<tr><td>'+esc(i.desc)+'</td><td>'+esc(i.pn)+'</td><td class="r">'+esc(i.qty)+'</td><td class="r">'+money(num(i.price))+'</td></tr>';}).join(''):
+    '<tr><td colspan="4" class="hint">Не нашёл строк с названием и ценой. Проверьте, какие колонки выбраны выше.</td></tr>');
+}
+function impPreview(){
+  var items=impItems();$('impTable').innerHTML=impRows(items);
+  $('impAdd').disabled=!items.length;$('impAdd').textContent=items.length?'Добавить запчасти: '+items.length:'Добавить запчасти';
+}
+function impRender(){
+  var out=$('impOut');imp=impParse($('impText').value);
+  if(!imp){out.innerHTML='';$('impAdd').disabled=true;return;}
+  var opts=function(sel){var h='<option value="">—</option>';for(var c=0;c<imp.n;c++){var name=imp.head&&imp.head[c]?imp.head[c]:('Колонка '+(c+1)+(imp.data[0]&&imp.data[0][c]?': '+imp.data[0][c]:''));h+='<option value="'+c+'"'+(String(sel)===String(c)?' selected':'')+'>'+esc(name.slice(0,40))+'</option>';}return h;};
+  out.innerHTML='<div class="map">'+IMP_FIELDS.map(function(f){return '<label>'+f[1]+'<select data-f="'+f[0]+'">'+opts(imp.map[f[0]])+'</select></label>';}).join('')+'</div><table id="impTable"></table>';
+  out.querySelectorAll('select[data-f]').forEach(function(s){s.onchange=function(){imp.map[s.getAttribute('data-f')]=s.value===''?null:Number(s.value);impPreview();};});
+  impPreview();
+}
+function impAdd(){
+  var items=impItems();if(!items.length)return;
+  // Drop empty starter rows so the imported parts are not mixed with blanks.
+  document.querySelectorAll('.item').forEach(function(r){if(!r.querySelector('.it-desc').value.trim()&&!r.querySelector('.it-price').value.trim())r.remove();});
+  items.forEach(function(i){addItem('part',i);});
+  $('impText').value='';$('impOut').innerHTML='';$('imp').hidden=true;imp=null;update();
+  msg('Добавлено запчастей: '+items.length+'. Проверьте цены и галочку «Новая OEM».','info');
+}
+
 /* ---------- init ---------- */
+$('impBtn').onclick=function(){$('imp').hidden=false;$('impText').focus();};
+$('impClose').onclick=function(){$('imp').hidden=true;};
+$('impText').addEventListener('input',impRender);
+$('impAdd').onclick=impAdd;
 document.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){var r=addItem(b.getAttribute('data-add'));r.querySelector('.it-desc').focus();update();};});
 $('formView').addEventListener('input',function(e){if(e.target.classList)e.target.classList.remove('bad');update();});
 $('formView').addEventListener('change',function(e){if(e.target.name==='pay')$('paySeg').style.outline='';update();});

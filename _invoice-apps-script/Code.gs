@@ -121,7 +121,7 @@ function row_(no, d, pdfUrl, uid) {
   var s = d.sum || {};
   var pays = { cash: 'Cash', card: 'Card', cash_card: 'Cash + card' };
   var items = (d.items || []).map(function (i) {
-    return '[' + i.type + '] ' + i.desc + (i.oem ? ' (new OEM)' : '') + ' × ' + (i.qty || 1) + ' = ' + money_(i.amount);
+    return '[' + i.type + '] ' + i.desc + (i.oem ? ' (new OEM)' : '') + (i.pn ? ' #' + i.pn : '') + ' × ' + (i.qty || 1) + ' = ' + money_(i.amount);
   }).join('\n');
   var date = d.date ? new Date(d.date + 'T12:00:00') : new Date();
   var until = new Date(date); until.setFullYear(until.getFullYear() + 1);
