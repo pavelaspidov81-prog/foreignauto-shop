@@ -609,10 +609,10 @@ a.make:hover{border-color:var(--blue);color:var(--blue)}
     var d={};new FormData(bk).forEach(function(v,k){d[k]=String(v).trim()});
     if(d._honey)return;
     if(!d.name||!d.phone){say(ru?'Укажите имя и телефон, чтобы мы могли ответить.':'Please add your name and phone so we can reply.',true);return}
-    // Test mode: the name "test" never reaches the shop's inbox. It goes to TEST_EMAIL in _legal.py,
-    // or, when that is empty, nothing is sent and the page only confirms that the form works.
-    var test=d.name.toLowerCase()==='test', to=test?'artmaryperry@gmail.com':'foreignauto5280@gmail.com';
-    if(test&&!to){bk.reset();say(ru?'Тестовый режим: форма работает, заявка никуда не отправлена.':'Test mode: the form works. Nothing was sent.');return}
+    // Test mode: the name "test" adds [TEST] to the subject and goes to TEST_EMAIL in _legal.py
+    // (the shop's own address when that is empty). TEST_EMAIL = 'none' sends nothing at all.
+    var test=d.name.toLowerCase()==='test', to=test?'foreignauto5280@gmail.com':'foreignauto5280@gmail.com';
+    if(test&&to==='none'){bk.reset();say(ru?'Тестовый режим: форма работает, заявка никуда не отправлена.':'Test mode: the form works. Nothing was sent.');return}
     d._subject=(test?'[TEST] ':'')+'Website request: '+(d.car||'car')+' / '+d.name;
     d._template='table';d._captcha='false';d.language=ru?'Russian':'English';
     btn.disabled=true;say(ru?'Отправляем…':'Sending…');
