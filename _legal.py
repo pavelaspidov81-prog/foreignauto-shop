@@ -6,14 +6,16 @@ switched on (GA_ID in _build.py), so the policy always matches what the site rea
 Update UPDATED whenever the wording changes.
 """
 
-UPDATED = ('December 14, 2026', '14 декабря 2026 г.')
+UPDATED = ('December 15, 2026', '15 декабря 2026 г.')
 
 BIZ = 'Foreign Auto 5280 LLC'
 ADDR = '3720 S Ouray Way, Aurora, CO 80013'
 PHONE = '(720) 937-3445'
 TEL = 'tel:+17209373445'
-# Contact email on the shop's domain (Cloudflare Email Routing forwards it). Empty = not shown.
-EMAIL = ''
+# The shop's email: shown in both policies AND where booking form requests are sent.
+# Change it only here, then run python3 _build.py. A new address must be confirmed once:
+# FormSubmit emails an activation link after the first request sent to it.
+EMAIL = 'foreignauto5280@gmail.com'
 
 
 def _contact(lang):
@@ -78,6 +80,8 @@ click them, and their own privacy policies apply there.</p>
 <p>Only with service providers that help us run the shop and the site (for example hosting, email and the business accounts where we
 keep invoices), with parts suppliers when an order needs your vehicle details, and when the law requires it. They may use the
 information only to provide their service to us.</p>
+<p>When you press “Send request”, the booking form sends what you typed to FormSubmit (formsubmit.co), a service that forwards it
+to our email. Nothing is sent until you press the button.</p>
 
 <h2>How long we keep it</h2>
 <p>Messages and booking requests are kept as long as needed to handle them. Repair orders and invoices are kept for at least the warranty
@@ -163,6 +167,8 @@ listed here and in the Cookie Policy before it is turned on.</p>
 <p>Только поставщикам услуг, которые помогают вести сервис и сайт (например, хостинг, почта и учётные записи, где хранятся счета),
 поставщикам запчастей, когда для заказа нужны данные машины, и в случаях, которые требует закон. Они вправе использовать данные
 только для оказания своих услуг нам.</p>
+<p>Когда вы нажимаете «Отправить заявку», форма передаёт введённые данные сервису FormSubmit (formsubmit.co), который пересылает их
+нам на почту. Пока вы не нажали кнопку, ничего не отправляется.</p>
 
 <h2>Сколько мы храним данные</h2>
 <p>Сообщения и заявки храним, пока они нужны для ответа. Заказ-наряды и счета храним как минимум на срок гарантии и столько,
