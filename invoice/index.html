@@ -86,6 +86,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .lock input{text-align:center;font-size:1.3rem;letter-spacing:.3em}
 .lock .btn{width:100%;margin-top:10px}
 .hint{font-size:.85rem;color:var(--muted)}
+.card .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card .head h2{margin:0}
+.btn.scan{min-height:38px;padding:0 12px;font-size:.9rem}
+.scanbox{position:fixed;inset:0;z-index:50;background:rgba(10,16,24,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;color:#fff}
+.scanbox[hidden]{display:none}
+.scanbox .vw{position:relative;width:100%;max-width:560px;aspect-ratio:3/4;max-height:62vh;background:#000;border-radius:14px;overflow:hidden}
+.scanbox video{width:100%;height:100%;object-fit:cover}
+.scanbox .frame{position:absolute;left:6%;right:6%;top:30%;bottom:30%;border:3px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.25)}
+.scanbox.vin .frame{top:40%;bottom:40%}
+.scanbox p{max-width:560px;text-align:center;margin:12px 0 0;font-size:.95rem;line-height:1.4}
+.scanbox .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.scanbox .btn{background:#fff}
+.scanbox .btn.primary{background:var(--blue);color:#fff}
 .uisw{display:inline-flex;flex:0 0 auto;border:1px solid #C9D2DC;border-radius:10px;overflow:hidden;white-space:nowrap}
 .uisw button{-webkit-appearance:none;appearance:none;margin:0;padding:0 10px;flex:0 0 auto;border:0;border-radius:0;background:#fff;color:var(--muted);font:inherit;font-weight:600;min-width:46px;min-height:40px;cursor:pointer}
 .uisw button.on{background:var(--blue);color:#fff}
@@ -166,7 +179,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
   <div class="msg" id="msg"></div>
 
   <div class="card">
-    <h2><span data-t="cust">Клиент</span></h2>
+    <div class="head"><h2><span data-t="cust">Клиент</span></h2>
+      <button class="btn scan" type="button" id="scanDL"><span data-t="scanDL">📷 Сканировать права</span></button></div>
     <div class="grid">
       <label><span data-t="name">Имя и фамилия</span> <b>*</b><input id="c_name" autocomplete="off"></label>
       <label><span data-t="phone">Телефон</span> <b>*</b><input id="c_phone" type="tel" autocomplete="off"></label>
@@ -176,7 +190,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
   </div>
 
   <div class="card">
-    <h2><span data-t="car">Машина</span></h2>
+    <div class="head"><h2><span data-t="car">Машина</span></h2>
+      <button class="btn scan" type="button" id="scanVIN"><span data-t="scanVIN">📷 Сканировать VIN</span></button></div>
     <div class="grid">
       <label><span data-t="ymm">Год, марка, модель</span> <b>*</b><input id="v_car" autocomplete="off" placeholder="2015 Toyota Camry"></label>
       <label>VIN<input id="v_vin" autocomplete="off" maxlength="17" style="text-transform:uppercase"></label>
@@ -260,6 +275,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
       <button class="btn primary" id="printBtn" type="button"><span data-t="printC">Печать для клиента</span></button>
       <button class="btn" id="againBtn" type="button"><span data-t="newInv">Новый инвойс</span></button>
     </div>
+  </div>
+</div>
+
+<div class="scanbox" id="scanBox" hidden role="dialog" aria-modal="true">
+  <div class="vw"><video id="scanVideo" playsinline muted autoplay></video><div class="frame"></div></div>
+  <p id="scanHint"></p>
+  <div class="btns">
+    <label class="btn"><span data-t="scanPhoto">Сделать фото</span><input type="file" id="scanFile" accept="image/*" capture="environment" hidden></label>
+    <button class="btn" type="button" id="scanClose"><span data-t="scanClose">Закрыть</span></button>
   </div>
 </div>
 
@@ -389,6 +413,22 @@ var UI={
     "printC":"Печать для клиента",
     "saveBtn":"Оформить и сохранить",
     "phEmail":"если хочет копию на почту",
+    "scanDL":"📷 Сканировать права",
+    "scanVIN":"📷 Сканировать VIN",
+    "scanPhoto":"Сделать фото",
+    "scanClose":"Закрыть",
+    "scanHintDL":"Наведите камеру на штрихкод на ОБОРОТЕ прав (широкий прямоугольный). Держите ровно, при хорошем свете.",
+    "scanHintVIN":"Наведите камеру на штрихкод VIN на стойке водительской двери или под лобовым стеклом.",
+    "scanLoading":"Включаю камеру…",
+    "scanNoCam":"Камера недоступна. Нажмите «Сделать фото» и сфотографируйте штрихкод.",
+    "scanNoCode":"Штрихкод на фото не найден. Попробуйте ещё раз ближе и ровнее.",
+    "scanDLok":"Права отсканированы: имя и адрес заполнены. Проверьте их.",
+    "scanDLbad":"Это не похоже на штрихкод прав. Сканируйте широкий штрихкод на обороте.",
+    "scanVINok":"VIN отсканирован.",
+    "scanVINbad":"В штрихкоде нет правильного VIN (17 символов). Попробуйте другой штрихкод или введите вручную.",
+    "vinCar":"Год, марка и модель взяты из базы NHTSA. Проверьте.",
+    "vinNoCar":"Не удалось определить машину по VIN, впишите год, марку и модель вручную.",
+    "vinCheck":"Внимание: контрольная цифра VIN не сходится, проверьте номер.",
     "phPaste":"Вставьте сюда скопированные строки",
     "iPn":"№ детали",
     "iDesc":"Описание",
@@ -466,6 +506,22 @@ var UI={
     "printC":"Print for the customer",
     "saveBtn":"Create and save",
     "phEmail":"if they want a copy by email",
+    "scanDL":"📷 Scan license",
+    "scanVIN":"📷 Scan VIN",
+    "scanPhoto":"Take a photo",
+    "scanClose":"Close",
+    "scanHintDL":"Point the camera at the barcode on the BACK of the driver license (the wide rectangle). Hold steady, in good light.",
+    "scanHintVIN":"Point the camera at the VIN barcode on the driver door pillar or under the windshield.",
+    "scanLoading":"Starting the camera…",
+    "scanNoCam":"Camera not available. Tap “Take a photo” and photograph the barcode.",
+    "scanNoCode":"No barcode found in the photo. Try again, closer and straighter.",
+    "scanDLok":"License scanned: name and address filled in. Please check them.",
+    "scanDLbad":"That doesn't look like a license barcode. Scan the wide barcode on the back.",
+    "scanVINok":"VIN scanned.",
+    "scanVINbad":"No valid 17-character VIN in that barcode. Try another barcode or type it in.",
+    "vinCar":"Year, make and model come from the NHTSA database. Please check.",
+    "vinNoCar":"Couldn't identify the car from this VIN; type the year, make and model.",
+    "vinCheck":"Note: the VIN check digit doesn't match, please double-check the number.",
     "phPaste":"Paste the copied rows here",
     "iPn":"Part No.",
     "iDesc":"Description",
@@ -831,6 +887,131 @@ function impAdd(){
 }
 
 /* ---------- init ---------- */
+
+/* ---------- scan driver license (PDF417) and VIN barcodes ----------
+   Uses zxing-wasm (MIT, self-hosted in vendor/). Images never leave the phone;
+   only the VIN is sent to NHTSA's free vPIC service to look up year, make and model.
+   From the license we keep only the name and address (no license number, no photo). */
+var scan={mode:'',stream:null,timer:0,busy:false,lib:null};
+function loadZX(){
+  if(scan.lib)return scan.lib;
+  scan.lib=new Promise(function(res,rej){
+    var sc=document.createElement('script');sc.src='vendor/zxing-reader.js';
+    sc.onload=function(){
+      ZXingWASM.prepareZXingModule({overrides:{locateFile:function(path,prefix){return path.endsWith('.wasm')?'vendor/zxing_reader.wasm':prefix+path;}},fireImmediately:true});
+      res(ZXingWASM);};
+    sc.onerror=function(){scan.lib=null;rej(new Error('zxing'));};
+    document.head.appendChild(sc);
+  });
+  return scan.lib;
+}
+function scanOpts(){return scan.mode==='dl'?{formats:['PDF417'],tryHarder:true,textMode:'Plain',maxNumberOfSymbols:1}:{formats:['Code39','Code128','DataMatrix','QRCode'],tryHarder:true,textMode:'Plain',maxNumberOfSymbols:4};}
+function scanOpen(mode){
+  scan.mode=mode;var box=$('scanBox');box.classList.toggle('vin',mode==='vin');box.hidden=false;
+  $('scanHint').textContent=u('scanLoading');
+  loadZX().catch(function(){});
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanHint').textContent=u('scanNoCam');return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false}).then(function(st){
+    if(box.hidden){st.getTracks().forEach(function(t){t.stop();});return;}
+    scan.stream=st;var v=$('scanVideo');v.srcObject=st;v.play().catch(function(){});
+    $('scanHint').textContent=u(mode==='dl'?'scanHintDL':'scanHintVIN');
+    scan.timer=setInterval(scanFrame,350);
+  }).catch(function(){$('scanHint').textContent=u('scanNoCam');});
+}
+function scanClose(){
+  clearInterval(scan.timer);scan.timer=0;
+  if(scan.stream){scan.stream.getTracks().forEach(function(t){t.stop();});scan.stream=null;}
+  $('scanVideo').srcObject=null;$('scanBox').hidden=true;scan.busy=false;
+}
+var scanCanvas=null;
+function scanFrame(){
+  var v=$('scanVideo');if(scan.busy||!v.videoWidth)return;
+  scan.busy=true;
+  loadZX().then(function(Z){
+    var k=Math.min(1,1600/v.videoWidth);scanCanvas=scanCanvas||document.createElement('canvas');
+    scanCanvas.width=Math.round(v.videoWidth*k);scanCanvas.height=Math.round(v.videoHeight*k);
+    var cx=scanCanvas.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,scanCanvas.width,scanCanvas.height);
+    return Z.readBarcodes(cx.getImageData(0,0,scanCanvas.width,scanCanvas.height),scanOpts());
+  }).then(function(r){scan.busy=false;scanResult(r,false);}).catch(function(){scan.busy=false;});
+}
+function scanResult(r,fromPhoto){
+  r=(r||[]).filter(function(x){return x.isValid&&x.text;});
+  if(!r.length){if(fromPhoto)$('scanHint').textContent=u('scanNoCode');return;}
+  if(scan.mode==='dl'){
+    var dl=parseAAMVA(r[0].text);
+    if(!dl){$('scanHint').textContent=u('scanDLbad');return;}
+    scanClose();
+    if(dl.name){$('c_name').value=dl.name;$('c_name').classList.remove('bad');}
+    if(dl.addr)$('c_addr').value=dl.addr;
+    update();msg(u('scanDLok'),'info');$('c_phone').focus();
+  }else{
+    var vin='';r.some(function(x){vin=findVIN(x.text);return !!vin;});
+    if(!vin){$('scanHint').textContent=u('scanVINbad');return;}
+    scanClose();setVIN(vin,true);
+  }
+}
+$('scanFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0];this.value='';if(!f)return;
+  loadZX().then(function(Z){return Z.readBarcodes(f,scanOpts());}).then(function(r){scanResult(r,true);})
+    .catch(function(){$('scanHint').textContent=u('scanNoCode');});
+});
+$('scanDL').onclick=function(){scanOpen('dl');};
+$('scanVIN').onclick=function(){scanOpen('vin');};
+$('scanClose').onclick=scanClose;
+
+function titleCase(t){return String(t||'').toLowerCase().replace(/(^|[\s\-'])([a-zа-яё])/g,function(m,a,b){return a+b.toUpperCase();});}
+// AAMVA DL/ID card data (PDF417 on the back of US licenses): three-letter element IDs.
+function parseAAMVA(t){
+  if(!/ANSI |AAMVA|\bDL|DAQ|DCS/.test(t))return null;
+  var f={};String(t).split(/[\n\r\x1e]+/).forEach(function(l){
+    var m=l.match(/(?:^|DL|ID)(D[A-Z]{2})(.*)$/);if(m&&!(m[1] in f))f[m[1]]=m[2].trim();
+  });
+  var last=f.DCS||f.DAB||'',first=f.DAC||f.DCT||f.DBP||'',mid=f.DAD||'';
+  if(!last&&f.DAA){var p=f.DAA.split(/[,$]/);last=p[0];first=p[1]||'';mid=p[2]||'';}
+  if(f.DCT&&!f.DAC){var q=f.DCT.split(/[ ,]+/);first=q[0];mid=mid||q.slice(1).join(' ');}
+  if(/^(NONE|UNAVL)$/i.test(mid))mid='';
+  var name=titleCase([first,mid?mid.charAt(0)+'.':'',last].filter(Boolean).join(' ').replace(/\s+/g,' '));
+  var zd=(f.DAK||'').replace(/[^0-9]/g,''),zip=zd.slice(0,5);
+  if(zd.length>=9&&!/^0{4}$/.test(zd.slice(5,9)))zip+='-'+zd.slice(5,9);
+  var street=[f.DAG,f.DAH].filter(Boolean).join(' ');
+  var addr=[titleCase(street),titleCase(f.DAI||''),[(f.DAJ||'').toUpperCase(),zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  if(!name.trim()&&!addr)return null;
+  return {name:name.trim(),addr:addr};
+}
+function vinCheckOK(v){
+  var map={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9},w=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2],sum=0;
+  for(var i=0;i<17;i++){var c=v[i];sum+=(/\d/.test(c)?+c:map[c])*w[i];}
+  var r=sum%11;return (r===10?'X':String(r))===v[8];
+}
+function findVIN(t){
+  var s2=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  var all=s2.match(/[A-HJ-NPR-Z0-9]{17}/g)||[];
+  // Door-pillar labels often prefix the VIN with "I" (import); prefer a candidate whose check digit is right.
+  for(var i=0;i<s2.length-16;i++){var c=s2.substr(i,17);if(/^[A-HJ-NPR-Z0-9]{17}$/.test(c)&&vinCheckOK(c))return c;}
+  return all[0]||'';
+}
+function setVIN(vin,scanned){
+  $('v_vin').value=vin;var notes=[];if(scanned)notes.push(u('scanVINok'));
+  if(!vinCheckOK(vin))notes.push(u('vinCheck'));
+  update();msg(notes.join(' '),'info');
+  decodeVIN(vin,true).then(function(ok){if(ok)notes.push(u('vinCar'));else notes.push(u('vinNoCar'));msg(notes.join(' '),'info');});
+}
+// Free US government VIN decoder (NHTSA vPIC), no key needed.
+function decodeVIN(vin,force){
+  return fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+encodeURIComponent(vin)+'?format=json')
+    .then(function(r){return r.json();}).then(function(j){
+      var x=j&&j.Results&&j.Results[0];if(!x||!x.Make)return false;
+      var car=[x.ModelYear,titleCase(x.Make).replace(/^Bmw$/,'BMW').replace(/^Gmc$/,'GMC').replace(/^Mini$/,'MINI'),x.Model,x.Trim].filter(Boolean).join(' ');
+      if(force||!$('v_car').value.trim()){$('v_car').value=car;$('v_car').classList.remove('bad');update();}
+      return true;
+    }).catch(function(){return false;});
+}
+// Typed VIN: look the car up once 17 valid characters are in and the car field is empty.
+$('v_vin').addEventListener('change',function(){
+  var v=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(/^[A-HJ-NPR-Z0-9]{17}$/.test(v)&&!$('v_car').value.trim())decodeVIN(v,false).then(function(ok){if(ok)msg(u('vinCar'),'info');});
+});
+
 $('impBtn').onclick=function(){$('imp').hidden=false;$('impText').focus();};
 $('impClose').onclick=function(){$('imp').hidden=true;};
 $('impText').addEventListener('input',impRender);
