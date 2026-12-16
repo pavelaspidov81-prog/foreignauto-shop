@@ -7,7 +7,7 @@
  *
  * What it does for every invoice sent from foreignauto.shop/invoice/:
  *   - checks the shop PIN,
- *   - gives the next number (continues the shop's own numbering: 00069, 00070, ...),
+ *   - gives the next number (starts at 1001: 1001, 1002, ...),
  *   - adds a row to the "Invoices" sheet (all invoices),
  *   - adds a row to the "Cash", "Card", "Zelle" or "Check" sheet by how it was paid
  *     (cash + card: a row in each, with that part of the amount),
@@ -17,7 +17,7 @@
 
 // ====== Settings: change these lines, then run setup() ======
 var PIN = '1234';                 // PIN the staff type on the invoice page
-var START_NUMBER = 69;             // first invoice number from this system (last Word invoice + 1)
+var START_NUMBER = 1001;           // first invoice number from this system (owner chose to start at 1001)
 var SHOP_EMAIL = '';              // where invoices go; empty = this Google account's email
 // =================================================================
 
@@ -204,6 +204,6 @@ function findRow_(sh, no) {
   return hit ? hit.getRow() : 0;
 }
 
-function pad_(n) { return ('00000' + n).slice(-Math.max(5, String(n).length)); }
+function pad_(n) { return ('0000' + n).slice(-Math.max(4, String(n).length)); }
 function money_(n) { return '$' + Number(n || 0).toFixed(2); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
