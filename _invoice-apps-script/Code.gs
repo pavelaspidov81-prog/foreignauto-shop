@@ -19,6 +19,7 @@
 var PIN = '1234';                 // PIN the staff type on the invoice page
 var START_NUMBER = 1001;           // first invoice number from this system (owner chose to start at 1001)
 var SHOP_EMAIL = '';              // where invoices go; empty = this Google account's email
+var SHEET_ID = '';                // only for a standalone script: the Sheet's ID from its address (/d/<ID>/edit); empty = the Sheet this script is attached to
 // =================================================================
 
 var SHEET = 'Invoices';
@@ -42,6 +43,11 @@ function setup() {
   Object.keys(PAY_SHEETS).forEach(paySheet_);
   folder_();
   Logger.log('Ready. Invoices go to ' + p.getProperty('SHOP_EMAIL') + '. Next number: ' + PREFIX + pad_(p.getProperty('NEXT')));
+}
+
+/** The invoice Sheet: the one this script is attached to, or SHEET_ID for a standalone script. */
+function book_() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
 }
 
 function doGet() {
@@ -136,7 +142,7 @@ function row_(no, d, pdfUrl, uid) {
 }
 
 function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = book_();
   var sh = ss.getSheetByName(SHEET);
   if (!sh) {
     sh = ss.insertSheet(SHEET, 0);
@@ -176,7 +182,7 @@ function payRows_(no, d, pdfUrl) {
 }
 
 function paySheet_(k) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = book_();
   var sh = ss.getSheetByName(PAY_SHEETS[k]);
   if (!sh) {
     sh = ss.insertSheet(PAY_SHEETS[k], Object.keys(PAY_SHEETS).indexOf(k) + 1);
