@@ -102,7 +102,7 @@ function save_(req, p) {
   MailApp.sendEmail({
     to: shopEmail,
     subject: 'Invoice ' + no + ' · ' + (d.c_name || '') + ' · ' + (d.v_car || '') + ' · ' + total,
-    htmlBody: html,
+    htmlBody: mailHtml_(no, d, 'shop', file.getUrl()),
     attachments: [pdf],
     name: 'Foreign Auto 5280'
   });
@@ -117,7 +117,7 @@ function save_(req, p) {
       replyTo: shopEmail,
       name: 'Foreign Auto 5280',
       subject: ru ? 'Ваш инвойс ' + no + ' и гарантия · Foreign Auto 5280' : 'Your invoice ' + no + ' and warranty · Foreign Auto 5280',
-      htmlBody: chtml,
+      htmlBody: mailHtml_(no, d, ru ? 'ru' : 'en'),
       attachments: [cpdf]
     });
     sentClient = true;
@@ -213,3 +213,80 @@ function findRow_(sh, no) {
 function pad_(n) { return ('0000' + n).slice(-Math.max(4, String(n).length)); }
 function money_(n) { return '$' + Number(n || 0).toFixed(2); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ---------- email body ----------
+   The invoice itself travels as the attached PDF. The email is a short, quiet cover note
+   with inline styles only (Gmail and Apple Mail drop <style> blocks and squeeze wide tables). */
+var SHOP_INFO = {
+  name: 'Foreign Auto 5280 LLC', owner: 'Pavel Aspidov',
+  addr: '3720 S Ouray Way, Aurora, CO 80013', phone: '(720) 937-3445', tel: '+17209373445',
+  email: 'foreignauto5280@gmail.com', web: 'foreignauto.shop',
+  logo: 'https://foreignauto.shop/invoice/logo.png'
+};
+function esc_(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function longDate_(iso, lang) {
+  var d = iso instanceof Date ? iso : new Date(String(iso || '') + 'T12:00:00');
+  if (isNaN(d)) d = new Date();
+  if (lang === 'ru') {
+    var m = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    return d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear() + ' г.';
+  }
+  return Utilities.formatDate(d, 'America/Denver', 'MMMM d, yyyy');
+}
+function mailHtml_(no, d, kind, pdfUrl) {
+  var ru = kind === 'ru';
+  var s = d.sum || {};
+  var date = d.date ? new Date(d.date + 'T12:00:00') : new Date();
+  var until = new Date(date); until.setFullYear(until.getFullYear() + 1);
+  var first = String(d.c_name || '').trim().split(/\s+/)[0] || '';
+  var pays = ru ? { cash: 'наличные', card: 'карта', cash_card: 'наличные и карта', zelle: 'Zelle', check: 'чек' }
+                : { cash: 'Cash', card: 'Card', cash_card: 'Cash and card', zelle: 'Zelle', check: 'Check' };
+  var T = ru ? {
+    hi: first ? 'Здравствуйте, ' + esc_(first) + '!' : 'Здравствуйте!',
+    lead: 'Спасибо, что доверили нам свою машину. Инвойс и гарантийные условия во вложении (PDF).',
+    no: 'Инвойс', date: 'Дата', car: 'Автомобиль', total: 'Итого', paid: 'Оплата',
+    war: 'Гарантия', warText: 'запчасти и работа, до ' + longDate_(until, 'ru') + ' или 12 000 миль, что наступит раньше',
+    q: 'Если появятся вопросы по ремонту или гарантии, просто ответьте на это письмо или позвоните нам.',
+    bye: 'С уважением,'
+  } : {
+    hi: first ? 'Hi ' + esc_(first) + ',' : 'Hello,',
+    lead: 'Thank you for trusting us with your car. Your invoice and warranty terms are attached as a PDF.',
+    no: 'Invoice', date: 'Date', car: 'Vehicle', total: 'Total', paid: 'Payment',
+    war: 'Warranty', warText: 'parts and labor, through ' + longDate_(until, 'en') + ' or 12,000 miles, whichever comes first',
+    q: 'If you have any questions about the repair or the warranty, just reply to this email or give us a call.',
+    bye: 'Best regards,'
+  };
+  if (kind === 'shop') {
+    T.hi = 'New invoice ' + esc_(no);
+    T.lead = esc_(d.c_name) + (d.c_phone ? ' · ' + esc_(d.c_phone) : '') + (d.c_email ? ' · ' + esc_(d.c_email) : '');
+  }
+  var font = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;";
+  var row = function (k, v, strong) {
+    return '<tr><td style="' + font + 'padding:9px 0;border-top:1px solid #E6EAF0;color:#6B7684;font-size:14px;width:40%;vertical-align:top">' + k + '</td>' +
+      '<td style="' + font + 'padding:9px 0;border-top:1px solid #E6EAF0;color:#1E2833;font-size:14px;text-align:right;' + (strong ? 'font-weight:600;' : '') + '">' + v + '</td></tr>';
+  };
+  var rows = row(T.no, esc_(no)) + row(T.date, longDate_(date, ru ? 'ru' : 'en')) +
+    (d.v_car ? row(T.car, esc_(d.v_car)) : '') +
+    row(T.total, money_(s.total).replace(/\B(?=(\d{3})+(?!\d))/g, ','), true) +
+    (d.pay ? row(T.paid, pays[d.pay] || esc_(d.pay)) : '') +
+    row(T.war, T.warText);
+  return '<!doctype html><html><body style="margin:0;padding:0;background:#F4F6F9">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F6F9"><tr><td align="center" style="padding:28px 12px">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid #E6EAF0;border-radius:10px">' +
+    '<tr><td style="padding:28px 32px 8px"><img src="' + SHOP_INFO.logo + '" alt="Foreign Auto 5280" width="180" style="display:block;width:180px;max-width:60%;height:auto;border:0"></td></tr>' +
+    '<tr><td style="' + font + 'padding:16px 32px 0;color:#1E2833;font-size:15px;line-height:1.6">' +
+      '<p style="margin:0 0 12px">' + T.hi + '</p>' +
+      '<p style="margin:0 0 20px;color:#3D4855">' + T.lead + '</p>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #E6EAF0;margin:0 0 22px">' + rows + '</table>' +
+      (kind === 'shop'
+        ? (pdfUrl ? '<p style="margin:0 0 24px"><a href="' + pdfUrl + '" style="color:#3F6FA8">PDF in Google Drive</a></p>' : '')
+        : '<p style="margin:0 0 20px;color:#3D4855">' + T.q + '</p>' +
+          '<p style="margin:0 0 4px;color:#3D4855">' + T.bye + '</p>' +
+          '<p style="margin:0 0 26px;color:#1E2833">' + SHOP_INFO.owner + '<br><span style="color:#6B7684">Foreign Auto 5280</span></p>') +
+    '</td></tr>' +
+    '<tr><td style="' + font + 'padding:16px 32px 22px;border-top:1px solid #E6EAF0;color:#8A94A1;font-size:12px;line-height:1.6">' +
+      SHOP_INFO.name + ' · ' + SHOP_INFO.addr + '<br>' +
+      '<a href="tel:' + SHOP_INFO.tel + '" style="color:#8A94A1;text-decoration:none">' + SHOP_INFO.phone + '</a> · ' +
+      '<a href="https://' + SHOP_INFO.web + '" style="color:#8A94A1;text-decoration:none">' + SHOP_INFO.web + '</a>' +
+    '</td></tr></table></td></tr></table></body></html>';
+}
