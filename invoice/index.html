@@ -72,6 +72,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .lock input{text-align:center;font-size:1.3rem;letter-spacing:.3em}
 .lock .btn{width:100%;margin-top:10px}
 .hint{font-size:.85rem;color:var(--muted)}
+.uisw{display:inline-flex;border:1px solid #C9D2DC;border-radius:10px;overflow:hidden}
+.uisw button{border:0;background:#fff;color:var(--muted);font:inherit;font-weight:600;min-width:46px;min-height:40px;cursor:pointer}
+.uisw button.on{background:var(--blue);color:#fff}
 [hidden]{display:none!important}
 #print{display:none}
 @media print{
@@ -128,10 +131,11 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 <!-- PIN screen -->
 <div class="app" id="lockView" hidden>
   <div class="lock">
+    <div style="text-align:right;margin-bottom:8px"><span class="uisw" role="group" aria-label="Language / Язык"><button type="button" data-ui="ru">RU</button><button type="button" data-ui="en">EN</button></span></div>
     <img src="logo.png" alt="Foreign Auto 5280">
-    <p>Введите PIN мастерской</p>
+    <p><span data-t="lockP">Введите PIN мастерской</span></p>
     <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN">
-    <button class="btn primary" id="pinBtn">Войти</button>
+    <button class="btn primary" id="pinBtn"><span data-t="signIn">Войти</span></button>
     <p class="hint" id="pinMsg"></p>
   </div>
 </div>
@@ -141,105 +145,106 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
   <header class="top">
     <img src="logo.png" alt="Foreign Auto 5280">
     <span class="sp"></span>
-    <button class="link" id="newBtn" type="button">Новый инвойс</button>
+    <span class="uisw" role="group" aria-label="Language / Язык"><button type="button" data-ui="ru">RU</button><button type="button" data-ui="en">EN</button></span>
+    <button class="link" id="newBtn" type="button"><span data-t="newInv">Новый инвойс</span></button>
   </header>
-  <h1>Инвойс и гарантия</h1>
+  <h1><span data-t="h1">Инвойс и гарантия</span></h1>
   <div class="msg" id="msg"></div>
 
   <div class="card">
-    <h2>Клиент</h2>
+    <h2><span data-t="cust">Клиент</span></h2>
     <div class="grid">
-      <label>Имя и фамилия <b>*</b><input id="c_name" autocomplete="off"></label>
-      <label>Телефон <b>*</b><input id="c_phone" type="tel" autocomplete="off"></label>
-      <label>Email клиента<input id="c_email" type="email" autocomplete="off" placeholder="если хочет копию на почту"></label>
-      <label>Адрес<input id="c_addr" autocomplete="off"></label>
+      <label><span data-t="name">Имя и фамилия</span> <b>*</b><input id="c_name" autocomplete="off"></label>
+      <label><span data-t="phone">Телефон</span> <b>*</b><input id="c_phone" type="tel" autocomplete="off"></label>
+      <label><span data-t="cEmail">Email клиента</span><input id="c_email" type="email" autocomplete="off" placeholder="если хочет копию на почту" data-tp="phEmail"></label>
+      <label><span data-t="addr">Адрес</span><input id="c_addr" autocomplete="off"></label>
     </div>
   </div>
 
   <div class="card">
-    <h2>Машина</h2>
+    <h2><span data-t="car">Машина</span></h2>
     <div class="grid">
-      <label>Год, марка, модель <b>*</b><input id="v_car" autocomplete="off" placeholder="2015 Toyota Camry"></label>
+      <label><span data-t="ymm">Год, марка, модель</span> <b>*</b><input id="v_car" autocomplete="off" placeholder="2015 Toyota Camry"></label>
       <label>VIN<input id="v_vin" autocomplete="off" maxlength="17" style="text-transform:uppercase"></label>
-      <label>Пробег<input id="v_miles" inputmode="numeric" autocomplete="off"></label>
-      <label>Номер (plate)<input id="v_plate" autocomplete="off" style="text-transform:uppercase"></label>
-      <label>Дата, когда пригнали машину<input id="dateIn" type="date"></label>
+      <label><span data-t="miles">Пробег</span><input id="v_miles" inputmode="numeric" autocomplete="off"></label>
+      <label><span data-t="plate">Номер (plate)</span><input id="v_plate" autocomplete="off" style="text-transform:uppercase"></label>
+      <label><span data-t="dateIn">Дата, когда пригнали машину</span><input id="dateIn" type="date"></label>
     </div>
   </div>
 
   <div class="card">
-    <h2>Работы и запчасти</h2>
+    <h2><span data-t="work">Работы и запчасти</span></h2>
     <div class="items" id="items"></div>
     <div class="addrow">
-      <button class="btn" type="button" id="addLine">+ Строка</button>
-      <button class="btn" type="button" id="impBtn">Вставить из Worldpac</button>
+      <button class="btn" type="button" id="addLine"><span data-t="addLine">+ Строка</span></button>
+      <button class="btn" type="button" id="impBtn"><span data-t="impBtn">Вставить из Worldpac</span></button>
     </div>
-    <p class="hint" style="margin:8px 0 0">В одной строке может быть запчасть, работа или и то и другое. Сумма строки: кол. × цена детали + цена работы.</p>
+    <p class="hint" style="margin:8px 0 0"><span data-t="lineHint">В одной строке может быть запчасть, работа или и то и другое. Сумма строки: кол. × цена детали + цена работы.</span></p>
     <div class="imp" id="imp" hidden>
-      <div class="hint">В speedDIAL выделите строки заказа или инвойса (лучше вместе с заголовками), нажмите Ctrl+C и вставьте сюда. Цена берётся из колонки list price; после добавления её можно поправить в строке.</div>
-      <textarea id="impText" placeholder="Вставьте сюда скопированные строки"></textarea>
+      <div class="hint"><span data-t="impHint">В speedDIAL выделите строки заказа или инвойса (лучше вместе с заголовками), нажмите Ctrl+C и вставьте сюда. Цена берётся из колонки list price; после добавления её можно поправить в строке.</span></div>
+      <textarea id="impText" placeholder="Вставьте сюда скопированные строки" data-tp="phPaste"></textarea>
       <div id="impOut"></div>
       <div class="btns">
-        <button class="btn primary" type="button" id="impAdd" disabled>Добавить запчасти</button>
-        <button class="btn" type="button" id="impClose">Закрыть</button>
+        <button class="btn primary" type="button" id="impAdd" disabled><span data-t="impAdd">Добавить запчасти</span></button>
+        <button class="btn" type="button" id="impClose"><span data-t="close">Закрыть</span></button>
       </div>
     </div>
     <div class="totals" style="margin-top:16px">
-      <div><span>Запчасти</span><span id="t_parts">$0.00</span></div>
-      <div><span>Работа</span><span id="t_labor">$0.00</span></div>
-      <div><span>Shop supply<input id="supplyPct" inputmode="decimal">% от работы</span><span id="t_supply">$0.00</span></div>
-      <div><span>Скидка<input id="discount" inputmode="decimal" placeholder="0">
+      <div><span data-t="tParts">Запчасти</span><span id="t_parts">$0.00</span></div>
+      <div><span data-t="tLabor">Работа</span><span id="t_labor">$0.00</span></div>
+      <div><span>Shop supply<input id="supplyPct" inputmode="decimal"><span data-t="ofLabor">% от работы</span></span><span id="t_supply">$0.00</span></div>
+      <div><span><span data-t="disc">Скидка</span><input id="discount" inputmode="decimal" placeholder="0">
         <select id="discKind" style="display:inline-block;width:auto;min-height:34px;padding:2px 6px;margin:0"><option value="usd">$</option><option value="pct">%</option></select></span><span id="t_disc">$0.00</span></div>
-      <div><span>Налог<input id="taxRate" inputmode="decimal">%</span><span id="t_tax">$0.00</span></div>
-      <div id="r_fee" hidden><span>Комиссия за кредитку<input id="cardFee" inputmode="decimal">%</span><span id="t_fee">$0.00</span></div>
-      <div class="grand"><span>Итого</span><span id="t_total">$0.00</span></div>
-      <p class="hint" style="margin:6px 0 0">Налог считается с запчастей и shop supply, работа не облагается. Скидка делится пропорционально.</p>
+      <div><span><span data-t="tax">Налог</span><input id="taxRate" inputmode="decimal">%</span><span id="t_tax">$0.00</span></div>
+      <div id="r_fee" hidden><span><span data-t="fee">Комиссия за кредитку</span><input id="cardFee" inputmode="decimal">%</span><span id="t_fee">$0.00</span></div>
+      <div class="grand"><span><span data-t="total">Итого</span></span><span id="t_total">$0.00</span></div>
+      <p class="hint" style="margin:6px 0 0"><span data-t="taxHint">Налог считается с запчастей и shop supply, работа не облагается. Скидка делится пропорционально.</span></p>
     </div>
   </div>
 
   <div class="card">
-    <h2>Оплата и оформление</h2>
+    <h2><span data-t="payH">Оплата и оформление</span></h2>
     <div class="grid">
-      <div class="wide"><label>Способ оплаты <b>*</b></label>
+      <div class="wide"><label><span data-t="payM">Способ оплаты</span> <b>*</b></label>
         <div class="seg" id="paySeg">
-          <label><input type="radio" name="pay" value="cash"> Наличные</label>
-          <label><input type="radio" name="pay" value="card"> Карта</label>
-          <label><input type="radio" name="pay" value="cash_card"> Наличные + карта</label>
+          <label><input type="radio" name="pay" value="cash"> <span data-t="cash">Наличные</span></label>
+          <label><input type="radio" name="pay" value="card"> <span data-t="card">Карта</span></label>
+          <label><input type="radio" name="pay" value="cash_card"> <span data-t="cashCard">Наличные + карта</span></label>
           <label><input type="radio" name="pay" value="zelle"> Zelle</label>
-          <label><input type="radio" name="pay" value="check"> Чек</label>
+          <label><input type="radio" name="pay" value="check"> <span data-t="check">Чек</span></label>
         </div>
       </div>
       <div class="wide" id="splitRow" hidden><div class="grid">
-        <label>Из них наличными, $ <b>*</b><input id="payCash" inputmode="decimal" autocomplete="off"></label>
-        <label>Картой, $<input id="payCard" readonly tabindex="-1" style="background:#F1F4F7"></label>
+        <label><span data-t="inCash">Из них наличными, $</span> <b>*</b><input id="payCash" inputmode="decimal" autocomplete="off"></label>
+        <label><span data-t="byCard">Картой, $</span><input id="payCard" readonly tabindex="-1" style="background:#F1F4F7"></label>
       </div></div>
-      <label class="check wide" id="debitRow" hidden style="margin-top:0"><input type="checkbox" id="debit"> Дебетовая карта: без комиссии (по закону Колорадо)</label>
-      <label>Дата инвойса<input id="date" type="date"></label>
-      <label>Оплатить до<input id="due" type="date"></label>
-      <label class="wide">Кто делал ремонт<input id="tech" autocomplete="off" placeholder="Pavel Aspidov"></label>
-      <label class="wide">Примечание (будет на инвойсе)<textarea id="notes"></textarea></label>
-      <div class="wide"><label>Язык документа для клиента</label>
+      <label class="check wide" id="debitRow" hidden style="margin-top:0"><input type="checkbox" id="debit"> <span data-t="debit">Дебетовая карта: без комиссии (по закону Колорадо)</span></label>
+      <label><span data-t="invDate">Дата инвойса</span><input id="date" type="date"></label>
+      <label><span data-t="due">Оплатить до</span><input id="due" type="date"></label>
+      <label class="wide"><span data-t="tech">Кто делал ремонт</span><input id="tech" autocomplete="off" placeholder="Pavel Aspidov"></label>
+      <label class="wide"><span data-t="note">Примечание (будет на инвойсе)</span><textarea id="notes"></textarea></label>
+      <div class="wide"><label><span data-t="docLang">Язык документа для клиента</span></label>
         <div class="seg">
           <label><input type="radio" name="lang" value="en"> English</label>
           <label><input type="radio" name="lang" value="ru"> Русский</label>
         </div>
       </div>
     </div>
-    <label class="check"><input type="checkbox" id="emailClient"> Отправить клиенту копию на email</label>
-    <label class="check"><input type="checkbox" id="shopCopy"> Печатать ещё копию для мастерской (с подписью клиента)</label>
+    <label class="check"><input type="checkbox" id="emailClient"> <span data-t="emailC">Отправить клиенту копию на email</span></label>
+    <label class="check"><input type="checkbox" id="shopCopy"> <span data-t="shopCopy">Печатать ещё копию для мастерской (с подписью клиента)</span></label>
   </div>
 </div>
 
 <!-- Done -->
 <div class="app" id="doneView" hidden>
-  <header class="top"><img src="logo.png" alt="Foreign Auto 5280"></header>
+  <header class="top"><img src="logo.png" alt="Foreign Auto 5280"><span class="sp"></span><span class="uisw" role="group" aria-label="Language / Язык"><button type="button" data-ui="ru">RU</button><button type="button" data-ui="en">EN</button></span></header>
   <div class="card done">
-    <div class="hint">Инвойс сохранён</div>
+    <div class="hint"><span data-t="saved">Инвойс сохранён</span></div>
     <div class="no" id="doneNo"></div>
     <div id="doneInfo" class="hint"></div>
     <div class="btns">
-      <button class="btn primary" id="printBtn" type="button">Печать для клиента</button>
-      <button class="btn" id="againBtn" type="button">Новый инвойс</button>
+      <button class="btn primary" id="printBtn" type="button"><span data-t="printC">Печать для клиента</span></button>
+      <button class="btn" id="againBtn" type="button"><span data-t="newInv">Новый инвойс</span></button>
     </div>
   </div>
 </div>
@@ -247,7 +252,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 <div class="bar" id="bar" hidden>
   <div class="in">
     <div class="sum" id="barSum">$0.00</div>
-    <button class="btn primary" id="saveBtn" type="button">Оформить и сохранить</button>
+    <button class="btn primary" id="saveBtn" type="button"><span data-t="saveBtn">Оформить и сохранить</span></button>
   </div>
 </div>
 
@@ -319,6 +324,176 @@ var T = {
 };
 
 var $ = function(id){return document.getElementById(id);};
+/* Staff screen language (the switch at the top). Separate from the customer's invoice language. */
+var UI={
+  ru:{"taxHint":"Налог считается с запчастей и shop supply, работа не облагается. Скидка делится пропорционально.",
+    "lockP":"Введите PIN мастерской",
+    "signIn":"Войти",
+    "newInv":"Новый инвойс",
+    "h1":"Инвойс и гарантия",
+    "cust":"Клиент",
+    "name":"Имя и фамилия",
+    "phone":"Телефон",
+    "cEmail":"Email клиента",
+    "addr":"Адрес",
+    "car":"Машина",
+    "ymm":"Год, марка, модель",
+    "miles":"Пробег",
+    "plate":"Номер (plate)",
+    "dateIn":"Дата, когда пригнали машину",
+    "work":"Работы и запчасти",
+    "addLine":"+ Строка",
+    "impBtn":"Вставить из Worldpac",
+    "lineHint":"В одной строке может быть запчасть, работа или и то и другое. Сумма строки: кол. × цена детали + цена работы.",
+    "impHint":"В speedDIAL выделите строки заказа или инвойса (лучше вместе с заголовками), нажмите Ctrl+C и вставьте сюда. Цена берётся из колонки list price; после добавления её можно поправить в строке.",
+    "impAdd":"Добавить запчасти",
+    "close":"Закрыть",
+    "tParts":"Запчасти",
+    "tLabor":"Работа",
+    "ofLabor":"% от работы",
+    "disc":"Скидка",
+    "tax":"Налог",
+    "fee":"Комиссия за кредитку",
+    "total":"Итого",
+    "payH":"Оплата и оформление",
+    "payM":"Способ оплаты",
+    "cashCard":"Наличные + карта",
+    "cash":"Наличные",
+    "card":"Карта",
+    "check":"Чек",
+    "inCash":"Из них наличными, $",
+    "byCard":"Картой, $",
+    "debit":"Дебетовая карта: без комиссии (по закону Колорадо)",
+    "invDate":"Дата инвойса",
+    "due":"Оплатить до",
+    "tech":"Кто делал ремонт",
+    "note":"Примечание (будет на инвойсе)",
+    "docLang":"Язык документа для клиента",
+    "emailC":"Отправить клиенту копию на email",
+    "shopCopy":"Печатать ещё копию для мастерской (с подписью клиента)",
+    "saved":"Инвойс сохранён",
+    "printC":"Печать для клиента",
+    "saveBtn":"Оформить и сохранить",
+    "phEmail":"если хочет копию на почту",
+    "phPaste":"Вставьте сюда скопированные строки",
+    "iPn":"№ детали",
+    "iDesc":"Описание",
+    "iQty":"Кол.",
+    "iPrice":"Цена детали, $",
+    "iHours":"Часы",
+    "iLabor":"Работа, $",
+    "iDel":"Удалить строку",
+    "iOem":"Новая OEM",
+    "vMap":{"c_name": "имя клиента", "c_phone": "телефон", "v_car": "машину", "c_email": "правильный email клиента", "items": "хотя бы одну строку с описанием и ценой детали или работы", "pay": "способ оплаты", "split": "сколько заплатили наличными (меньше итога)"},
+    "vFill":"Заполните: ",
+    "saving":"Сохраняю…",
+    "pinAgain":"PIN не подходит. Введите заново.",
+    "demo":"Демо-режим: Google Таблица ещё не подключена, поэтому инвойсы не сохраняются и не уходят на почту.",
+    "demoDone":"Демо: ничего не отправлено.",
+    "fDesc":"Название",
+    "fPrice2":"Цена",
+    "impNone":"Не нашёл строк с названием и ценой. Проверьте, какие колонки выбраны выше.",
+    "col":"Колонка",
+    "clearQ":"Очистить форму и начать новый инвойс?",
+    "checking":"Проверяю…",
+    "pinBad":"PIN не подходит.",
+    "offline":"Нет связи. Проверьте интернет.",
+    "fBrand":"Бренд",
+    "fPrice":"Цена (list)",
+    "saveErr":function(e){return 'Не получилось сохранить ('+e+'). Проверьте интернет и нажмите «Оформить и сохранить» ещё раз: данные не потеряются, двойного инвойса не будет.';},
+    "doneInfo":function(em){return 'Сохранено в Google Таблице, PDF отправлен на почту мастерской'+(em?' и клиенту ('+em+')':'')+'.';},
+    "impDone":function(n){return 'Добавлено запчастей: '+n+'. Проверьте цены и галочку «Новая OEM».';}},
+  en:{"taxHint":"Tax applies to parts and shop supply; labor is not taxed. The discount is split proportionally.",
+    "lockP":"Enter the shop PIN",
+    "signIn":"Sign in",
+    "newInv":"New invoice",
+    "h1":"Invoice and warranty",
+    "cust":"Customer",
+    "name":"Full name",
+    "phone":"Phone",
+    "cEmail":"Customer email",
+    "addr":"Address",
+    "car":"Vehicle",
+    "ymm":"Year, make, model",
+    "miles":"Mileage",
+    "plate":"License plate",
+    "dateIn":"Date vehicle brought in",
+    "work":"Labor and parts",
+    "addLine":"+ Line",
+    "impBtn":"Paste from Worldpac",
+    "lineHint":"A line can hold a part, labor, or both. Line total: qty × part price + labor price.",
+    "impHint":"In speedDIAL, select the order or invoice rows (ideally with the headers), press Ctrl+C and paste them here. The price comes from the list price column; you can change it in the line after adding.",
+    "impAdd":"Add parts",
+    "close":"Close",
+    "tParts":"Parts",
+    "tLabor":"Labor",
+    "ofLabor":"% of labor",
+    "disc":"Discount",
+    "tax":"Tax",
+    "fee":"Credit card fee",
+    "total":"Total",
+    "payH":"Payment and details",
+    "payM":"Payment method",
+    "cashCard":"Cash + card",
+    "cash":"Cash",
+    "card":"Card",
+    "check":"Check",
+    "inCash":"Paid in cash, $",
+    "byCard":"By card, $",
+    "debit":"Debit card: no fee (Colorado law)",
+    "invDate":"Invoice date",
+    "due":"Payment due",
+    "tech":"Repairs done by",
+    "note":"Note (printed on the invoice)",
+    "docLang":"Invoice language for the customer",
+    "emailC":"Email a copy to the customer",
+    "shopCopy":"Also print a shop copy (with the customer signature)",
+    "saved":"Invoice saved",
+    "printC":"Print for the customer",
+    "saveBtn":"Create and save",
+    "phEmail":"if they want a copy by email",
+    "phPaste":"Paste the copied rows here",
+    "iPn":"Part No.",
+    "iDesc":"Description",
+    "iQty":"Qty",
+    "iPrice":"Part price, $",
+    "iHours":"Hours",
+    "iLabor":"Labor, $",
+    "iDel":"Remove line",
+    "iOem":"New OEM",
+    "vMap":{"c_name": "customer name", "c_phone": "phone", "v_car": "vehicle", "c_email": "a valid customer email", "items": "at least one line with a description and a part or labor price", "pay": "payment method", "split": "the cash amount (less than the total)"},
+    "vFill":"Please fill in: ",
+    "saving":"Saving…",
+    "pinAgain":"Wrong PIN. Please enter it again.",
+    "demo":"Demo mode: the Google Sheet is not connected yet, so invoices are not saved or emailed.",
+    "demoDone":"Demo: nothing was sent.",
+    "fDesc":"Name",
+    "fPrice2":"Price",
+    "impNone":"No rows with a name and a price found. Check which columns are selected above.",
+    "col":"Column",
+    "clearQ":"Clear the form and start a new invoice?",
+    "checking":"Checking…",
+    "pinBad":"Wrong PIN.",
+    "offline":"No connection. Check the internet.",
+    "fBrand":"Brand",
+    "fPrice":"Price (list)",
+    "saveErr":function(e){return 'Could not save ('+e+'). Check the internet and press “Create and save” again: nothing is lost, and no duplicate invoice will be made.';},
+    "doneInfo":function(em){return 'Saved to the Google Sheet; the PDF was emailed to the shop'+(em?' and to the customer ('+em+')':'')+'.';},
+    "impDone":function(n){return 'Parts added: '+n+'. Check the prices and the “New OEM” box.';}}
+};
+var uiLang=(function(){var s;try{s=localStorage.getItem('fa_inv_ui');}catch(e){}return s==='en'||s==='ru'?s:(/^ru/i.test(navigator.language||'')?'ru':'en');})();
+function u(k){var v=UI[uiLang][k];return v===undefined?UI.ru[k]:v;}
+function applyUI(){
+  document.documentElement.lang=uiLang;document.title=(uiLang==='ru'?'Инвойс':'Invoice')+' · Foreign Auto 5280';
+  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=u(e.getAttribute('data-t'));});
+  document.querySelectorAll('[data-tp]').forEach(function(e){e.placeholder=u(e.getAttribute('data-tp'));});
+  document.querySelectorAll('.x').forEach(function(e){e.setAttribute('aria-label',u('iDel'));});
+  document.querySelectorAll('[data-ui]').forEach(function(b){var on=b.getAttribute('data-ui')===uiLang;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  if(!$('saveBtn').disabled)$('saveBtn').textContent=u('saveBtn');
+  if(typeof imp!=='undefined'&&imp)impRender();
+}
+function setUI(l){uiLang=l;try{localStorage.setItem('fa_inv_ui',l);}catch(e){}applyUI();var m=$('msg');if(m.className.indexOf('err')>=0)m.className='msg';else if(m.className.indexOf('info')>=0&&DEMO)msg(u('demo'),'info');}
+
 var LS = {
   get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},
   set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}},
@@ -340,14 +515,14 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function addItem(data){
   data=data||{};
   var row=document.createElement('div');row.className='item';
-  row.innerHTML='<label class="pn">№ детали<input class="it-pn" autocomplete="off"></label>'+
-    '<label class="d">Описание<input class="it-desc" autocomplete="off"></label>'+
-    '<label class="q">Кол.<input class="it-qty" inputmode="decimal" value="1"></label>'+
-    '<label class="p">Цена детали, $<input class="it-price" inputmode="decimal"></label>'+
-    '<label class="h">Часы<input class="it-hours" inputmode="decimal"></label>'+
-    '<label class="l">Работа, $<input class="it-labor" inputmode="decimal"></label>'+
-    '<button class="x" type="button" aria-label="Удалить строку">&times;</button>'+
-    '<label class="oem"><input type="checkbox" class="it-oem"> Новая OEM</label>'+
+  row.innerHTML='<label class="pn"><span data-t="iPn">'+u('iPn')+'</span><input class="it-pn" autocomplete="off"></label>'+
+    '<label class="d"><span data-t="iDesc">'+u('iDesc')+'</span><input class="it-desc" autocomplete="off"></label>'+
+    '<label class="q"><span data-t="iQty">'+u('iQty')+'</span><input class="it-qty" inputmode="decimal" value="1"></label>'+
+    '<label class="p"><span data-t="iPrice">'+u('iPrice')+'</span><input class="it-price" inputmode="decimal"></label>'+
+    '<label class="h"><span data-t="iHours">'+u('iHours')+'</span><input class="it-hours" inputmode="decimal"></label>'+
+    '<label class="l"><span data-t="iLabor">'+u('iLabor')+'</span><input class="it-labor" inputmode="decimal"></label>'+
+    '<button class="x" type="button" aria-label="'+u('iDel')+'">&times;</button>'+
+    '<label class="oem"><input type="checkbox" class="it-oem"> <span data-t="iOem">'+u('iOem')+'</span></label>'+
     '<div class="lt"></div>';
   var f=function(c,v){if(v!=null&&v!=='')row.querySelector(c).value=v;};
   f('.it-pn',data.pn);f('.it-desc',data.desc);f('.it-qty',data.qty);f('.it-price',data.price);f('.it-hours',data.hours);f('.it-labor',data.labor);
@@ -516,8 +691,8 @@ function validate(d){
   var split=d.pay==='cash_card'&&!(d.paid.cash>0&&d.paid.card>0);
   $('payCash').classList.toggle('bad',split);if(split)bad.push('split');
   $('paySeg').style.outline=d.pay?'':'2px solid #B3261E';$('paySeg').style.borderRadius='10px';
-  var m={c_name:'имя клиента',c_phone:'телефон',v_car:'машину',c_email:'правильный email клиента',items:'хотя бы одну строку с описанием и ценой детали или работы',pay:'способ оплаты',split:'сколько заплатили наличными (меньше итога)'};
-  return bad.length?'Заполните: '+bad.filter(function(v,i,a){return a.indexOf(v)===i;}).map(function(b){return m[b];}).join(', ')+'.':'';
+  var m=u('vMap');
+  return bad.length?u('vFill')+bad.filter(function(v,i,a){return a.indexOf(v)===i;}).map(function(b){return m[b];}).join(', ')+'.':'';
 }
 function msg(text,kind){var m=$('msg');m.className='msg'+(text?' '+(kind||'err'):'');m.textContent=text||'';if(text)m.scrollIntoView({behavior:'smooth',block:'center'});}
 
@@ -537,7 +712,7 @@ function save(){
   var d=read();var err=validate(d);
   if(err){msg(err);return;}
   msg('');
-  var btn=$('saveBtn');btn.disabled=true;btn.textContent='Сохраняю…';
+  var btn=$('saveBtn');btn.disabled=true;btn.textContent=u('saving');
   if(!pendingUid){pendingUid=uid();}
   d.uid=pendingUid;LS.set('fa_inv_draft',JSON.stringify(d));
   logoData().then(function(logo){
@@ -546,7 +721,7 @@ function save(){
     var clientHtml=d.emailClient?'<html><head><meta charset="utf-8"><style>'+$('inv-css').textContent+'</style></head><body>'+docHTML(d,'{{NO}}','customer',logo)+'</body></html>':'';
     return call({action:'save',uid:d.uid,data:strip(d),html:pdfHtml,clientHtml:clientHtml}).then(function(res){
       if(!res||!res.ok){
-        if(res&&res.error==='pin'){LS.del('fa_inv_pin');showLock('PIN не подходит. Введите заново.');return;}
+        if(res&&res.error==='pin'){LS.del('fa_inv_pin');showLock(u('pinAgain'));return;}
         throw new Error(res&&res.error||'unknown');
       }
       var no=res.no;
@@ -558,24 +733,24 @@ function save(){
       showDone(no,d,res);
     });
   }).catch(function(e){
-    msg('Не получилось сохранить ('+e.message+'). Проверьте интернет и нажмите «Оформить» ещё раз: данные не потеряются, двойного инвойса не будет.');
-  }).then(function(){btn.disabled=false;btn.textContent='Оформить и сохранить';});
+    msg(u('saveErr')(e.message));
+  }).then(function(){btn.disabled=false;btn.textContent=u('saveBtn');});
 }
 function strip(d){var c=JSON.parse(JSON.stringify(d));delete c.shopCopy;return c;}
 
 /* ---------- views ---------- */
 function show(v){['lockView','formView','doneView'].forEach(function(id){$(id).hidden=id!==v;});$('bar').hidden=v!=='formView';window.scrollTo(0,0);}
 function showLock(text){show('lockView');$('pinMsg').textContent=text||'';$('pin').value='';$('pin').focus();}
-function showForm(){show('formView');if(DEMO)msg('Демо-режим: Google Таблица ещё не подключена, поэтому инвойсы не сохраняются и не уходят на почту.','info');}
+function showForm(){show('formView');if(DEMO)msg(u('demo'),'info');}
 function showDone(no,d,res){
   show('doneView');$('doneNo').textContent=no;
-  var info=res.demo?'Демо: ничего не отправлено.':'Сохранено в Google Таблице, PDF отправлен на почту мастерской'+(d.emailClient?' и клиенту ('+d.c_email+')':'')+'.';
+  var info=res.demo?u('demoDone'):u('doneInfo')(d.emailClient?d.c_email:'');
   $('doneInfo').textContent=info;
 }
 function printLast(){if(!last)return;$('print').innerHTML=last.pages.join('');window.print();}
 
 /* ---------- paste from Worldpac speedDIAL (or any parts table) ---------- */
-var IMP_FIELDS=[['desc','Название'],['pn','№ детали'],['brand','Бренд'],['qty','Кол.'],['price','Цена (list)']];
+var IMP_FIELDS=[['desc','fDesc'],['pn','iPn'],['brand','fBrand'],['qty','iQty'],['price','fPrice']];
 var imp=null;
 function impCells(line){return line.indexOf('\t')>=0?line.split('\t'):line.split(/\s{2,}/);}
 function isMoney(v){return /^\(?-?\$?\s*\d{1,3}(,?\d{3})*(\.\d{1,2})?\)?$/.test(String(v).trim())&&/\d/.test(v);}
@@ -617,18 +792,18 @@ function impItems(){
   }).filter(function(i){return i.desc&&num(i.price)>0;});
 }
 function impRows(items){
-  return '<tr><th>Название</th><th>№ детали</th><th class="r">Кол.</th><th class="r">Цена</th></tr>'+(items.length?items.map(function(i){return '<tr><td>'+esc(i.desc)+'</td><td>'+esc(i.pn)+'</td><td class="r">'+esc(i.qty)+'</td><td class="r">'+money(num(i.price))+'</td></tr>';}).join(''):
-    '<tr><td colspan="4" class="hint">Не нашёл строк с названием и ценой. Проверьте, какие колонки выбраны выше.</td></tr>');
+  return '<tr><th>'+u('fDesc')+'</th><th>'+u('iPn')+'</th><th class="r">'+u('iQty')+'</th><th class="r">'+u('fPrice2')+'</th></tr>'+(items.length?items.map(function(i){return '<tr><td>'+esc(i.desc)+'</td><td>'+esc(i.pn)+'</td><td class="r">'+esc(i.qty)+'</td><td class="r">'+money(num(i.price))+'</td></tr>';}).join(''):
+    '<tr><td colspan="4" class="hint">'+u('impNone')+'</td></tr>');
 }
 function impPreview(){
   var items=impItems();$('impTable').innerHTML=impRows(items);
-  $('impAdd').disabled=!items.length;$('impAdd').textContent=items.length?'Добавить запчасти: '+items.length:'Добавить запчасти';
+  $('impAdd').disabled=!items.length;$('impAdd').textContent=items.length?u('impAdd')+': '+items.length:u('impAdd');
 }
 function impRender(){
   var out=$('impOut');imp=impParse($('impText').value);
   if(!imp){out.innerHTML='';$('impAdd').disabled=true;return;}
-  var opts=function(sel){var h='<option value="">—</option>';for(var c=0;c<imp.n;c++){var name=imp.head&&imp.head[c]?imp.head[c]:('Колонка '+(c+1)+(imp.data[0]&&imp.data[0][c]?': '+imp.data[0][c]:''));h+='<option value="'+c+'"'+(String(sel)===String(c)?' selected':'')+'>'+esc(name.slice(0,40))+'</option>';}return h;};
-  out.innerHTML='<div class="map">'+IMP_FIELDS.map(function(f){return '<label>'+f[1]+'<select data-f="'+f[0]+'">'+opts(imp.map[f[0]])+'</select></label>';}).join('')+'</div><table id="impTable"></table>';
+  var opts=function(sel){var h='<option value="">—</option>';for(var c=0;c<imp.n;c++){var name=imp.head&&imp.head[c]?imp.head[c]:(u('col')+' '+(c+1)+(imp.data[0]&&imp.data[0][c]?': '+imp.data[0][c]:''));h+='<option value="'+c+'"'+(String(sel)===String(c)?' selected':'')+'>'+esc(name.slice(0,40))+'</option>';}return h;};
+  out.innerHTML='<div class="map">'+IMP_FIELDS.map(function(f){return '<label>'+u(f[1])+'<select data-f="'+f[0]+'">'+opts(imp.map[f[0]])+'</select></label>';}).join('')+'</div><table id="impTable"></table>';
   out.querySelectorAll('select[data-f]').forEach(function(s){s.onchange=function(){imp.map[s.getAttribute('data-f')]=s.value===''?null:Number(s.value);impPreview();};});
   impPreview();
 }
@@ -638,7 +813,7 @@ function impAdd(){
   document.querySelectorAll('.item').forEach(function(r){if(!r.querySelector('.it-desc').value.trim()&&!r.querySelector('.it-price').value.trim()&&!r.querySelector('.it-labor').value.trim())r.remove();});
   items.forEach(function(i){addItem(i);});
   $('impText').value='';$('impOut').innerHTML='';$('imp').hidden=true;imp=null;update();
-  msg('Добавлено запчастей: '+items.length+'. Проверьте цены и галочку «Новая OEM».','info');
+  msg(u('impDone')(items.length),'info');
 }
 
 /* ---------- init ---------- */
@@ -652,15 +827,16 @@ $('formView').addEventListener('change',function(e){if(e.target.name==='pay')$('
 $('saveBtn').onclick=save;
 $('printBtn').onclick=printLast;
 $('againBtn').onclick=function(){resetForm();update();showForm();};
-$('newBtn').onclick=function(){if(confirm('Очистить форму и начать новый инвойс?')){resetForm();update();}};
+$('newBtn').onclick=function(){if(confirm(u('clearQ'))){resetForm();update();}};
 $('pinBtn').onclick=function(){
-  var p=$('pin').value.trim();if(!p)return;LS.set('fa_inv_pin',p);$('pinMsg').textContent='Проверяю…';
-  call({action:'ping'}).then(function(r){if(r&&r.ok)showForm();else{LS.del('fa_inv_pin');$('pinMsg').textContent='PIN не подходит.';}})
-    .catch(function(){$('pinMsg').textContent='Нет связи. Проверьте интернет.';LS.del('fa_inv_pin');});
+  var p=$('pin').value.trim();if(!p)return;LS.set('fa_inv_pin',p);$('pinMsg').textContent=u('checking');
+  call({action:'ping'}).then(function(r){if(r&&r.ok)showForm();else{LS.del('fa_inv_pin');$('pinMsg').textContent=u('pinBad');}})
+    .catch(function(){$('pinMsg').textContent=u('offline');LS.del('fa_inv_pin');});
 };
 $('pin').addEventListener('keydown',function(e){if(e.key==='Enter')$('pinBtn').click();});
 
-loadDraft();update();
+document.querySelectorAll('[data-ui]').forEach(function(b){b.onclick=function(){setUI(b.getAttribute('data-ui'));};});
+loadDraft();update();applyUI();
 try{last=JSON.parse(LS.get('fa_inv_last')||'null');}catch(e){}
 if(DEMO||LS.get('fa_inv_pin'))showForm();else showLock();
 </script>
