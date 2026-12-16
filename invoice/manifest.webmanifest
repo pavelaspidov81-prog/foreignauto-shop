@@ -1,0 +1,14 @@
+{
+  "name": "Foreign Auto Invoices",
+  "short_name": "FA Invoices",
+  "id": "/invoice/",
+  "start_url": "/invoice/",
+  "scope": "/invoice/",
+  "display": "standalone",
+  "theme_color": "#1F3045",
+  "background_color": "#F1F4F7",
+  "icons": [
+    { "src": "/invoice/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/invoice/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
