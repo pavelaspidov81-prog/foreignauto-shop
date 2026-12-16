@@ -411,6 +411,9 @@ var UI={
     "shopCopy":"Печатать ещё копию для мастерской (с подписью клиента)",
     "saved":"Инвойс сохранён",
     "printC":"Печать для клиента",
+    "pdfMaking":"Готовлю PDF…",
+    "pdfShare":"Печать / отправить PDF",
+    "pdfFail":"Не удалось сделать PDF. Откройте страницу в Safari и нажмите «Печать» там.",
     "saveBtn":"Оформить и сохранить",
     "phEmail":"если хочет копию на почту",
     "scanDL":"📷 Сканировать права",
@@ -504,6 +507,9 @@ var UI={
     "shopCopy":"Also print a shop copy (with the customer signature)",
     "saved":"Invoice saved",
     "printC":"Print for the customer",
+    "pdfMaking":"Making the PDF…",
+    "pdfShare":"Print / share PDF",
+    "pdfFail":"Couldn't make the PDF. Open the page in Safari and tap Print there.",
     "saveBtn":"Create and save",
     "phEmail":"if they want a copy by email",
     "scanDL":"📷 Scan license",
@@ -816,8 +822,61 @@ function showDone(no,d,res){
   show('doneView');$('doneNo').textContent=no;
   var info=res.demo?u('demoDone'):u('doneInfo')(d.emailClient?d.c_email:'');
   $('doneInfo').textContent=info;
+  setPrintLabel('printC');prepPDF();
 }
-function printLast(){if(!last)return;$('print').innerHTML=last.pages.join('');window.print();}
+/* iPhone/iPad Home Screen apps (standalone mode) ignore window.print(). There we build a PDF
+   on the phone and open the share sheet, which has Print, AirDrop, Messages and Save to Files.
+   jsPDF and html2canvas (both MIT) are self-hosted in vendor/ and load only in that case. */
+function isStandalone(){return window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);}
+var pdfJob=null;
+function loadScript(src){return new Promise(function(res,rej){var sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=function(){rej(new Error(src));};document.head.appendChild(sc);});}
+function makePDF(){
+  if(!last)return Promise.reject(new Error('no invoice'));
+  if(pdfJob&&pdfJob.no===last.no)return pdfJob.p;
+  var no=last.no;
+  var p=(window.jspdf&&window.html2canvas?Promise.resolve():Promise.all([loadScript('vendor/jspdf.umd.min.js'),loadScript('vendor/html2canvas.min.js')])).then(function(){
+    var host=document.createElement('div');
+    host.style.cssText='position:fixed;left:-10000px;top:0;width:740px;background:#fff';
+    document.body.appendChild(host);
+    var doc=new window.jspdf.jsPDF({unit:'pt',format:'letter'});
+    var W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=30;
+    var chain=Promise.resolve();
+    last.pages.forEach(function(html,i){
+      chain=chain.then(function(){
+        host.innerHTML=html;
+        return window.html2canvas(host,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+      }).then(function(cv){
+        var w=W-2*M,h=cv.height*w/cv.width;
+        if(h>H-2*M){w=w*(H-2*M)/h;h=H-2*M;}
+        if(i)doc.addPage();
+        doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',(W-w)/2,M,w,h);
+      });
+    });
+    return chain.then(function(){host.remove();return new File([doc.output('blob')],'Foreign-Auto-5280-Invoice-'+no+'.pdf',{type:'application/pdf'});},
+      function(e){host.remove();throw e;});
+  });
+  pdfJob={no:no,p:p};p.catch(function(){if(pdfJob&&pdfJob.p===p)pdfJob=null;});
+  return p;
+}
+function setPrintLabel(k){var b=$('printBtn');b.querySelector('span').setAttribute('data-t',k);b.querySelector('span').textContent=u(k);}
+function sharePDF(f){
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    return navigator.share({files:[f],title:f.name}).catch(function(e){if(e&&e.name==='AbortError')return;openPDF(f);});
+  }
+  openPDF(f);return Promise.resolve();
+}
+function openPDF(f){var url=URL.createObjectURL(f);var w=window.open(url,'_blank');if(!w)location.href=url;}
+function printLast(){
+  if(!last)return;
+  if(!isStandalone()){$('print').innerHTML=last.pages.join('');window.print();return;}
+  var b=$('printBtn');
+  // Share needs a fresh tap, so a ready PDF is shared straight away; otherwise make it and ask for a second tap.
+  if(pdfJob&&pdfJob.no===last.no&&pdfJob.file){sharePDF(pdfJob.file);return;}
+  b.disabled=true;setPrintLabel('pdfMaking');
+  makePDF().then(function(f){pdfJob.file=f;b.disabled=false;setPrintLabel('pdfShare');sharePDF(f);})
+    .catch(function(){b.disabled=false;setPrintLabel('printC');$('doneInfo').textContent=u('pdfFail');});
+}
+function prepPDF(){if(isStandalone()&&last)makePDF().then(function(f){if(pdfJob&&pdfJob.no===last.no){pdfJob.file=f;setPrintLabel('pdfShare');}}).catch(function(){});}
 
 /* ---------- paste from Worldpac speedDIAL (or any parts table) ---------- */
 var IMP_FIELDS=[['desc','fDesc'],['pn','iPn'],['brand','fBrand'],['qty','iQty'],['price','fPrice']];
