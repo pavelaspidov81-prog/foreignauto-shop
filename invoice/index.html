@@ -10,10 +10,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .app{max-width:860px;margin:0 auto;padding:16px 16px 120px}
-header.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-header.top img{height:34px;width:auto}
+header.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+@media(max-width:420px){header.top img{height:28px}}
+header.top img{height:34px;width:auto;max-width:100%;min-width:0;flex:0 1 auto;object-fit:contain;object-position:left center}
 header.top .sp{flex:1}
-.link{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;padding:6px}
+.link{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;padding:6px;white-space:nowrap;flex:0 0 auto}
 h1{font-size:1.35rem;margin:6px 0 14px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
 .card h2{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
@@ -72,8 +73,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .lock input{text-align:center;font-size:1.3rem;letter-spacing:.3em}
 .lock .btn{width:100%;margin-top:10px}
 .hint{font-size:.85rem;color:var(--muted)}
-.uisw{display:inline-flex;border:1px solid #C9D2DC;border-radius:10px;overflow:hidden}
-.uisw button{border:0;background:#fff;color:var(--muted);font:inherit;font-weight:600;min-width:46px;min-height:40px;cursor:pointer}
+.uisw{display:inline-flex;flex:0 0 auto;border:1px solid #C9D2DC;border-radius:10px;overflow:hidden;white-space:nowrap}
+.uisw button{-webkit-appearance:none;appearance:none;margin:0;padding:0 10px;flex:0 0 auto;border:0;border-radius:0;background:#fff;color:var(--muted);font:inherit;font-weight:600;min-width:46px;min-height:40px;cursor:pointer}
 .uisw button.on{background:var(--blue);color:#fff}
 [hidden]{display:none!important}
 #print{display:none}
