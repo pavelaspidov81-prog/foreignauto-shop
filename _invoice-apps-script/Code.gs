@@ -128,7 +128,7 @@ function save_(req, p) {
 function row_(no, d, pdfUrl, uid) {
   var s = d.sum || {};
   var items = (d.items || []).map(function (i) {
-    return (i.pn ? i.pn + ' ' : '') + i.desc + (i.oem && Number(i.price) > 0 ? ' (new OEM)' : '') +
+    return (i.pn ? i.pn + ' ' : '') + i.desc + (Number(i.price) > 0 ? (i.cond === 'used' ? ' (USED, ' + (Number(i.uw) ? i.uw + ' mo warranty' : 'as is') + ')' : i.oem ? ' (new OEM)' : '') : '') +
       (Number(i.price) > 0 ? ' · ' + (i.qty || 1) + ' × ' + money_(i.price) : '') +
       (i.laborAmt ? ' · labor ' + (i.hours ? i.hours + ' h ' : '') + money_(i.laborAmt) : '') + ' = ' + money_(i.amount);
   }).join('\n');
@@ -256,6 +256,8 @@ function mailHtml_(no, d, kind, pdfUrl) {
     q: 'If you have any questions about the repair or the warranty, just reply to this email or give us a call.',
     bye: 'Best regards,'
   };
+  var used = (d.items || []).some(function (i) { return i.cond === 'used' && Number(i.price) > 0; });
+  if (used) T.warText += ru ? '; для б/у запчастей свой срок, указан в инвойсе' : '; used parts have their own shorter term, shown on the invoice';
   if (kind === 'shop') {
     T.hi = 'New invoice ' + esc_(no);
     T.lead = esc_(d.c_name) + (d.c_phone ? ' · ' + esc_(d.c_phone) : '') + (d.c_email ? ' · ' + esc_(d.c_email) : '');
