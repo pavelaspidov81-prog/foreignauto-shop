@@ -49,6 +49,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-of
 .item .oem select{width:auto;min-width:0;margin:0;padding:6px 8px;font-size:14px}
 .item .oem .uw[hidden]{display:none}
 .item.used .oem .it-cond{border-color:#C9822B;background:#FFF8EE}
+.item.cust .oem .it-cond{border-color:#6B7A8C;background:#F3F5F8}
+.item input:disabled{background:#EEF1F4;color:#9AA5B1}
 .imp{margin-top:12px;border:1px dashed var(--blue);border-radius:12px;padding:12px;background:#F7FAFD}
 .imp textarea{min-height:110px;font-size:13px;white-space:pre;overflow:auto}
 .imp .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
@@ -328,6 +330,7 @@ var T = {
     sParts:'Parts', sLabor:'Labor', sSupply:function(p){return 'Shop supply fee ('+p+'% of labor)';}, sDisc:'Discount', sSub:'Subtotal', sTax:'Sales tax', sFee:function(p){return 'Credit card surcharge ('+p+'%)';}, total:'Total',
     paid:'PAID', cash:'Cash', card:'Card', cash_card:'Cash + card', zelle:'Zelle', check:'Check', notes:'Notes',
     by:function(n){return 'All repairs were completed by '+n+'.';},
+    custLine:'N/A – customer provided own parts (labor only; the part is not covered by our warranty)',
     usedLine:function(m,until){return m?'(used part · '+m+'-month warranty, through '+until+')':'(used part · sold as is, no warranty)';},
     wUsed:'<p><b>Used parts.</b> At the customer\'s request, some parts on this invoice are used. For each used part and the labor to install it, the warranty is only the period shown next to that part, not the 1-year warranty above. Parts marked “as is” have no warranty.</p>',
     wTitle:'Parts and labor warranty',
@@ -351,6 +354,7 @@ var T = {
     sParts:'Запчасти', sLabor:'Работа', sSupply:function(p){return 'Расходные материалы ('+p+'% от работы)';}, sDisc:'Скидка', sSub:'Промежуточный итог', sTax:'Налог с продаж', sFee:function(p){return 'Надбавка за кредитную карту ('+p+'%)';}, total:'Итого',
     paid:'ОПЛАЧЕНО', cash:'Наличные', card:'Карта', cash_card:'Наличные + карта', zelle:'Zelle', check:'Чек', notes:'Примечание',
     by:function(n){return 'Все работы выполнил '+n+'.';},
+    custLine:'Н/Д – запчасти клиента (только работа; на саму запчасть наша гарантия не распространяется)',
     usedLine:function(m,until){return m?'(б/у запчасть · гарантия '+m+' мес., до '+until+')':'(б/у запчасть · без гарантии, as is)';},
     wUsed:'<p><b>Б/у запчасти.</b> По желанию клиента часть запчастей в этом инвойсе б/у. На каждую б/у запчасть и работу по её установке действует только срок, указанный рядом с ней, а не гарантия на 1 год выше. На запчасти с пометкой «as is» гарантии нет.</p>',
     wTitle:'Гарантия на запчасти и работу',
@@ -449,6 +453,7 @@ var UI={
     "iOem":"Новая OEM",
     "iNew":"Новая (не OEM)",
     "iUsed":"Б/у",
+    "iCust":"Запчасть клиента",
     "iUw":"Гарантия на б/у:",
     "uw0":"без гарантии (as is)",
     "uwM":function(m){return m+(m===1?" месяц":" месяца");},
@@ -550,6 +555,7 @@ var UI={
     "iOem":"New OEM",
     "iNew":"New (not OEM)",
     "iUsed":"Used",
+    "iCust":"Customer's own part",
     "iUw":"Used part warranty:",
     "uw0":"none (as is)",
     "uwM":function(m){return m+(m===1?" month":" months");},
@@ -618,7 +624,7 @@ function addItem(data){
     '<label class="h"><span data-t="iHours">'+u('iHours')+'</span><input class="it-hours" inputmode="decimal"></label>'+
     '<label class="l"><span data-t="iLabor">'+u('iLabor')+'</span><input class="it-labor" inputmode="decimal"></label>'+
     '<button class="x" type="button" aria-label="'+u('iDel')+'">&times;</button>'+
-    '<div class="oem"><select class="it-cond" aria-label="Part condition"><option value="oem" data-t="iOem">'+u('iOem')+'</option><option value="new" data-t="iNew">'+u('iNew')+'</option><option value="used" data-t="iUsed">'+u('iUsed')+'</option></select>'+
+    '<div class="oem"><select class="it-cond" aria-label="Part condition"><option value="oem" data-t="iOem">'+u('iOem')+'</option><option value="new" data-t="iNew">'+u('iNew')+'</option><option value="used" data-t="iUsed">'+u('iUsed')+'</option><option value="cust" data-t="iCust">'+u('iCust')+'</option></select>'+
     '<span class="uw" hidden><span data-t="iUw">'+u('iUw')+'</span> <select class="it-uw">'+UW_OPTS.map(function(m){return '<option value="'+m+'">'+uwLabel(m)+'</option>';}).join('')+'</select></span></div>'+
     '<div class="lt"></div>';
   var f=function(c,v){if(v!=null&&v!=='')row.querySelector(c).value=v;};
@@ -626,7 +632,8 @@ function addItem(data){
   var cond=row.querySelector('.it-cond'),uw=row.querySelector('.it-uw');
   cond.value=data.cond||(data.oem===false?'new':'oem');
   uw.value=data.uw!=null&&UW_OPTS.indexOf(String(data.uw))>=0?String(data.uw):'3';
-  var syncCond=function(){var used=cond.value==='used';row.classList.toggle('used',used);row.querySelector('.uw').hidden=!used;};
+  var syncCond=function(){var used=cond.value==='used',cust=cond.value==='cust';row.classList.toggle('used',used);row.classList.toggle('cust',cust);row.querySelector('.uw').hidden=!used;
+    ['.it-price','.it-qty'].forEach(function(c){var el=row.querySelector(c);el.disabled=cust;if(cust&&c==='.it-price')el.value='';});};
   cond.onchange=function(){syncCond();update();};uw.onchange=function(){update();};syncCond();
   row.querySelector('.x').onclick=function(){row.remove();update();};
   $('items').appendChild(row);
@@ -636,6 +643,7 @@ function readItems(){
   return Array.prototype.map.call(document.querySelectorAll('.item'),function(r){
     var g=function(c){return r.querySelector(c).value.trim();};
     var i={pn:g('.it-pn'),desc:g('.it-desc'),qty:g('.it-qty'),price:g('.it-price'),hours:g('.it-hours'),labor:g('.it-labor'),cond:r.querySelector('.it-cond').value};
+    if(i.cond==='cust'){i.price='';i.qty='';}
     i.oem=i.cond==='oem';if(i.cond==='used')i.uw=r.querySelector('.it-uw').value;
     i.partAmt=Math.round(num(i.qty||1)*num(i.price)*100)/100;
     i.laborAmt=Math.round(num(i.labor)*100)/100;
@@ -725,7 +733,7 @@ function docHTML(d,no,copy,logo){
   var dash='<span style="color:#9AA5B1">—</span>';
   var rows=d.items.map(function(i){
     var hasPart=num(i.price)>0;
-    return '<tr><td class="pnc">'+(esc(i.pn)||'')+'</td><td>'+esc(i.desc)+(hasPart&&i.cond==='used'?'<div class="usedt">'+t.usedLine(Number(i.uw),fmtDate(plusMonths(d.date,Number(i.uw)),d.lang))+'</div>':hasPart&&i.oem?'<div class="oemt">'+t.oem+'</div>':'')+'</td>'+
+    return '<tr><td class="pnc">'+(esc(i.pn)||'')+'</td><td>'+esc(i.desc)+(i.cond==='cust'?'<div class="usedt">'+t.custLine+'</div>':hasPart&&i.cond==='used'?'<div class="usedt">'+t.usedLine(Number(i.uw),fmtDate(plusMonths(d.date,Number(i.uw)),d.lang))+'</div>':hasPart&&i.oem?'<div class="oemt">'+t.oem+'</div>':'')+'</td>'+
       '<td class="r">'+(hasPart?esc(i.qty||'1'):dash)+'</td><td class="r">'+(hasPart?money(num(i.price)):dash)+'</td>'+
       '<td class="r">'+(i.hours?esc(i.hours):dash)+'</td><td class="r">'+(i.laborAmt?money(i.laborAmt):dash)+'</td>'+
       '<td class="r">'+money(i.amount)+'</td></tr>';

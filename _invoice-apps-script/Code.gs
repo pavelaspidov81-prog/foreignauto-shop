@@ -128,7 +128,7 @@ function save_(req, p) {
 function row_(no, d, pdfUrl, uid) {
   var s = d.sum || {};
   var items = (d.items || []).map(function (i) {
-    return (i.pn ? i.pn + ' ' : '') + i.desc + (Number(i.price) > 0 ? (i.cond === 'used' ? ' (USED, ' + (Number(i.uw) ? i.uw + ' mo warranty' : 'as is') + ')' : i.oem ? ' (new OEM)' : '') : '') +
+    return (i.pn ? i.pn + ' ' : '') + i.desc + (i.cond === 'cust' ? ' (customer provided own parts)' : '') + (Number(i.price) > 0 ? (i.cond === 'used' ? ' (USED, ' + (Number(i.uw) ? i.uw + ' mo warranty' : 'as is') + ')' : i.oem ? ' (new OEM)' : '') : '') +
       (Number(i.price) > 0 ? ' · ' + (i.qty || 1) + ' × ' + money_(i.price) : '') +
       (i.laborAmt ? ' · labor ' + (i.hours ? i.hours + ' h ' : '') + money_(i.laborAmt) : '') + ' = ' + money_(i.amount);
   }).join('\n');
