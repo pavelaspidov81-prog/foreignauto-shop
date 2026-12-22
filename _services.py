@@ -226,8 +226,8 @@ SERVICES = [
     ]),
 
   dict(slug='pre-purchase-inspection', name=('Pre-purchase inspection', 'Проверка перед покупкой'),
-    service='Pre-purchase car inspection', photo='brake-rotor.jpg',
-    photo_alt=('New brake rotor and caliper on a raised car', 'Новый тормозной диск и суппорт на поднятой машине'),
+    service='Pre-purchase car inspection', photo='prepurchase-inspection.jpg',
+    photo_alt=('Owner of Foreign Auto 5280 pointing out the brake and strut of an SUV on the lift', 'Владелец Foreign Auto 5280 показывает тормоз и стойку внедорожника на подъёмнике'),
     title=('Used Car Pre-Purchase Inspection in Aurora, CO | Foreign Auto 5280',
            'Проверка машины перед покупкой в Авроре, Колорадо | Foreign Auto 5280'),
     desc=('Pre-purchase inspection for used cars in Aurora, CO. Lift inspection, code scan, test drive and photos of every problem, so you know what you are buying before you pay.',
