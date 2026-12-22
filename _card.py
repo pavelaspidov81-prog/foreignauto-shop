@@ -19,7 +19,7 @@ CARD_URL = 'https://foreignauto.shop/card/'
 PHONE = '+17209373445'
 EMAIL = 'info@foreignauto.shop'
 NOTE = {
-    'en': ('Owner: Paul. Auto repair, all makes except electric vehicles. '
+    'en': ('Owner: Pavel. Auto repair, all makes except electric vehicles. '
            'Free diagnostics. Warranty on parts and labor: 12 months or 12,000 miles. '
            'Mon–Fri, Saturday by appointment. English and Russian.'),
     'ru': ('Владелец: Павел. Ремонт и обслуживание всех марок, кроме электромобилей. '
