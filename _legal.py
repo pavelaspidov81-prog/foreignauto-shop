@@ -12,12 +12,15 @@ BIZ = 'Foreign Auto 5280 LLC'
 ADDR = '3720 S Ouray Way, Aurora, CO 80013'
 PHONE = '(720) 937-3445'
 TEL = 'tel:+17209373445'
-# The shop's email: shown in both policies AND where booking form requests are sent.
-# Change it only here, then run python3 _build.py. A new address must be confirmed once:
-# FormSubmit emails an activation link after the first request sent to it.
-EMAIL = 'foreignauto5280@gmail.com'
+# The shop's public email, shown in both policies (and on the site). info@ is a free Cloudflare
+# Email Routing address that forwards to the shop Gmail (set up 2026-12-22).
+EMAIL = 'info@foreignauto.shop'
+# Where booking form requests are delivered (FormSubmit). Kept on the Gmail that is already
+# activated on FormSubmit. A new address here must be confirmed once: FormSubmit emails an
+# activation link after the first request sent to it.
+FORM_EMAIL = 'foreignauto5280@gmail.com'
 # Booking form test mode: a request with the name "test" gets a [TEST] subject and goes to
-# TEST_EMAIL, or to EMAIL when TEST_EMAIL is empty (that address is already activated on FormSubmit).
+# TEST_EMAIL, or to FORM_EMAIL when TEST_EMAIL is empty (that address is already activated on FormSubmit).
 # 'none' = nothing is sent; the page just confirms the form works.
 # Any other address must first be activated through FormSubmit's one-time email.
 TEST_EMAIL = ''
