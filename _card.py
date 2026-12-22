@@ -17,7 +17,7 @@ OUT = os.path.join(HERE, 'card')
 CARD_URL = 'https://foreignauto.shop/card/'
 
 PHONE = '+17209373445'
-EMAIL = 'foreignauto5280@gmail.com'
+EMAIL = 'info@foreignauto.shop'
 NOTE = {
     'en': ('Owner: Paul. Auto repair, all makes except electric vehicles. '
            'Free diagnostics. Warranty on parts and labor: 12 months or 12,000 miles. '
